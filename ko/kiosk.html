@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>munu. kø — kiosk</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: var(--white); color: var(--dark); overflow: hidden; user-select: none; display: flex; flex-direction: column; }
+  header { background: var(--dark); color: var(--light); padding: 2.2vh 4vw; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  header img { height: 4.2vh; min-height: 28px; }
+  header .right { display: flex; align-items: center; gap: 2vh; }
+  header .clock { font-family: 'Fira Sans'; font-weight: 900; font-size: 3.4vh; }
+  .conn { width: 1.4vh; height: 1.4vh; border-radius: 50%; background: var(--g3); }
+  .conn.on { background: var(--light); }
+  .progress { display: flex; gap: 8px; padding: 2.4vh 4vw 0; flex: none; }
+  .progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--g1); transition: background .4s var(--smooth); }
+  .progress i.on { background: var(--dark); }
+  main { flex: 1; padding: 3vh 4vw; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+  .step { display: none; flex-direction: column; flex: 1; }
+  .step.show { display: flex; animation: rise .5s var(--smooth) both; }
+  h1 { font-size: 6vh; margin-bottom: 1vh; }
+  .lead { font-size: 2.4vh; color: var(--g4); margin-bottom: 3.5vh; }
+  .grid { display: grid; gap: 2vh; align-content: start; }
+  .g2 { grid-template-columns: repeat(2, 1fr); } .g1 { grid-template-columns: 1fr; }
+  @media (orientation: landscape) { .g2 { grid-template-columns: repeat(3, 1fr); } .g1 { grid-template-columns: repeat(3, 1fr); } }
+
+  .tile { background: var(--light); color: var(--dark); border-radius: 24px; padding: 3vh 2.6vh; text-align: left; display: flex; align-items: center; gap: 2.2vh; min-height: 13vh; transition: transform .2s var(--smooth), background .2s var(--smooth); position: relative; }
+  .tile:active { transform: scale(.97); background: var(--pink); }
+  .tile.sel { background: var(--dark); color: var(--light); }
+  .icon { width: 8.5vh; height: 8.5vh; border-radius: 20px; background: var(--white); color: var(--dark); display: grid; place-items: center; font-size: 3.8vh; flex: none; }
+  .tile.sel .icon { background: var(--light); }
+  .tile .name { font-family: 'Fira Sans'; font-weight: 900; font-size: 3.4vh; }
+  .tile .desc { font-size: 2vh; opacity: .75; margin-top: .6vh; }
+  .tile .wait { font-size: 1.9vh; font-weight: 600; margin-top: .8vh; }
+  .badge { position: absolute; top: -1.4vh; right: 2.4vh; background: var(--pink); color: var(--dark); font-weight: 600; font-size: 1.8vh; padding: .7vh 1.6vh; border-radius: 999px; }
+  .team.rec { box-shadow: 0 0 0 4px var(--dark) inset; }
+  .team.rec.sel { box-shadow: none; }
+  .divider { font-weight: 600; font-size: 2.2vh; color: var(--g4); margin: 3vh 0 1.6vh; }
+
+  .label { font-weight: 600; font-size: 2.4vh; margin: 1vh 0 1.6vh; }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.6vh; margin-bottom: 3.5vh; }
+  .chip { background: var(--light); padding: 2.4vh 3.6vh; border-radius: 999px; font-size: 2.6vh; font-weight: 600; transition: background .2s var(--smooth); }
+  .chip:active { background: var(--pink); }
+  .chip.sel { background: var(--dark); color: var(--light); }
+  input.txt { width: 100%; font: inherit; font-size: 3.2vh; padding: 2.6vh 3vh; border-radius: 20px; border: 3px solid var(--g2); background: #fff; color: var(--dark); outline: none; user-select: text; }
+  input.txt:focus { border-color: var(--dark); }
+
+  footer { display: flex; justify-content: space-between; gap: 2vh; padding: 0 4vw 3vh; flex: none; }
+  .btn { padding: 2.6vh 5vh; border-radius: 999px; font-size: 2.8vh; white-space: nowrap; display: inline-flex; align-items: center; gap: 1.4vh; transition: background .25s var(--smooth); }
+  .btn .arr { display: inline-block; transition: transform .3s var(--smooth); }
+  .btn-primary { background: var(--dark); color: var(--light); }
+  .btn-primary:active { background: var(--pink); color: var(--dark); }
+  .btn-primary:active .arr { transform: translateX(8px); }
+  .btn-primary:disabled { background: var(--g2); color: var(--g3); }
+  .btn-ghost { background: var(--light); color: var(--dark); }
+  .hidden { visibility: hidden; }
+
+  #s-start { justify-content: center; align-items: center; text-align: center; }
+  #s-start h1 { font-size: 10vh; max-width: 14ch; }
+  #s-start .lead { font-size: 3vh; max-width: 30ch; margin: 2vh auto 6vh; }
+  .big-cta { font-size: 3.6vh; padding: 3.4vh 7vh; }
+  .stats { display: flex; gap: 2vh; justify-content: center; margin-top: 6vh; flex-wrap: wrap; }
+  .stat { background: var(--light); border-radius: 18px; padding: 1.6vh 2.4vh; font-size: 2vh; font-weight: 600; }
+  .stat b { font-family: 'Fira Sans'; font-weight: 900; font-size: 2.6vh; margin-left: .8vh; }
+  .dot { display: inline-block; width: .22em; height: .22em; border-radius: 50%; background: var(--pink); margin-left: .04em; }
+
+  .summary { background: var(--light); border-radius: 24px; padding: 3vh; display: grid; grid-template-columns: auto 1fr; gap: 1.6vh 3vh; font-size: 2.6vh; }
+  .summary dt { color: var(--g4); } .summary dd { font-weight: 600; }
+
+  #s-done { justify-content: center; align-items: center; text-align: center; }
+  .pos { font-family: 'Fira Sans'; font-weight: 900; font-size: 22vh; line-height: 1; }
+  .pos small { display: block; font-family: 'Inter'; font-weight: 600; font-size: 2.6vh; color: var(--g4); margin-top: 1vh; letter-spacing: -0.02em; }
+
+  .qgroup h2 { font-size: 3.4vh; margin: 1vh 0 1.4vh; }
+  .qitem { display: flex; align-items: center; gap: 2vh; background: var(--light); border-radius: 20px; padding: 2vh 2.4vh; margin-bottom: 1.2vh; }
+  .qitem.active { background: var(--dark); color: var(--light); }
+  .qitem .info { flex: 1; min-width: 0; } .qitem .t { font-weight: 600; font-size: 2.4vh; } .qitem .m { font-size: 1.9vh; opacity: .75; margin-top: .4vh; }
+  .qitem button { padding: 1.6vh 2.6vh; border-radius: 999px; font-size: 2vh; font-weight: 600; background: var(--white); color: var(--dark); }
+  .qitem button.go { background: var(--dark); color: var(--light); }
+  .qitem.active button.go { background: var(--light); color: var(--dark); }
+  .empty { color: var(--g3); font-size: 2.4vh; }
+  .err { color: var(--red); font-weight: 600; font-size: 2.2vh; margin-top: 2vh; min-height: 3vh; }
+</style>
+</head>
+<body>
+<header>
+  <img src="img/wordmark-light.png" alt="munu.">
+  <div class="right"><span class="conn" id="conn" title="Tilkobling"></span><div class="clock" id="clock">--:--</div></div>
+</header>
+<div class="progress" id="progress"><i></i><i></i><i></i><i></i></div>
+
+<main>
+  <section class="step show" id="s-0">
+    <h1>Trenger du en prat<span class="dot"></span></h1>
+    <p class="lead">Si hva det gjelder, så finner vi riktig team. Du havner rett på storskjermen.</p>
+    <button class="btn btn-primary big-cta" onclick="go(1)">Still deg i kø <span class="arr">→</span></button>
+    <div class="stats" id="stats"></div>
+    <button class="btn btn-ghost" style="margin-top:4vh" onclick="go('manage')">Se og oppdater køen</button>
+  </section>
+
+  <section class="step" id="s-1">
+    <h1>Hva gjelder det?</h1>
+    <p class="lead">Velg området, så foreslår vi riktig team.</p>
+    <div class="grid g1" id="cats"></div>
+  </section>
+
+  <section class="step" id="s-2">
+    <h1>Hvem bør du snakke med?</h1>
+    <p class="lead" id="teamLead"></p>
+    <div class="grid g1" id="teams"></div>
+  </section>
+
+  <section class="step" id="s-3">
+    <h1>Hva slags prat?</h1>
+    <p class="lead">Velg type, og si fra når det passer.</p>
+    <div class="label">Type</div>
+    <div class="chips" id="types"></div>
+    <div class="label">Når</div>
+    <div class="chips" id="when"></div>
+    <div class="label">Varighet</div>
+    <div class="chips" id="dur"></div>
+  </section>
+
+  <section class="step" id="s-4">
+    <h1>Hva heter du?</h1>
+    <p class="lead">Navnet ditt vises på storskjermen.</p>
+    <input class="txt" id="name" placeholder="Navnet ditt" maxlength="40" autocomplete="off" oninput="sel.from=this.value.trim();updateNav()">
+    <div class="label" style="margin-top:3.5vh">Kort stikkord (valgfritt)</div>
+    <input class="txt" id="note" placeholder="F.eks. «Wolt-integrasjon hos Peppes»" maxlength="80" autocomplete="off">
+    <div style="margin-top:3.5vh"><dl class="summary" id="summary"></dl></div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section class="step" id="s-done">
+    <div class="pos" id="donePos">1</div>
+    <h1 style="margin-top:4vh" id="doneTitle">Du står i kø</h1>
+    <p class="lead" style="margin-top:1.4vh">Følg med på storskjermen. Vi tar deg tilbake til start om litt.</p>
+    <button class="btn btn-primary" onclick="reset()">Ferdig <span class="arr">→</span></button>
+  </section>
+
+  <section class="step" id="s-manage">
+    <h1>Køen akkurat nå</h1>
+    <p class="lead">Trykk «Start» når praten begynner, og «Ferdig» når dere er ferdige.</p>
+    <div id="qlist"></div>
+  </section>
+</main>
+
+<footer id="footer">
+  <button class="btn btn-ghost" onclick="back()">← Tilbake</button>
+  <button class="btn btn-primary" id="next" onclick="next()">Neste <span class="arr">→</span></button>
+</footer>
+
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script>
+const { cfg, esc } = KO;
+const $ = id => document.getElementById(id);
+let queue = [], step = 0, sel = {};
+const waitingIn = id => queue.filter(q => q.team === id && q.status === 'waiting').length;
+
+KO.onChange((list, online) => { queue = list; $('conn').classList.toggle('on', online); render(); });
+
+function render() {
+  $('cats').innerHTML = cfg.areas.map(c => `
+    <button class="tile ${sel.area === c.id ? 'sel' : ''}" onclick="pickArea('${c.id}')">
+      <span class="icon">${c.icon}</span><span><div class="name">${esc(c.name)}</div>${c.hint ? `<div class="desc">${esc(c.hint)}</div>` : ''}</span>
+    </button>`).join('');
+
+  const cat = KO.area(sel.area);
+  const rec = cat.recommend || [];
+  const teamTile = t => {
+    const n = waitingIn(t.id), isRec = rec.includes(t.id);
+    return `<button class="tile team ${isRec ? 'rec' : ''} ${sel.team === t.id ? 'sel' : ''}" onclick="pickTeam('${t.id}')">
+      ${isRec ? '<span class="badge">Anbefalt</span>' : ''}
+      <span><div class="name">${esc(t.name)}</div>${t.desc ? `<div class="desc">${esc(t.desc)}</div>` : ''}
+      <div class="wait">${n ? `${n} i kø nå` : 'Ingen i kø'}</div></span></button>`;
+  };
+  const recT = cfg.teams.filter(t => rec.includes(t.id)), other = cfg.teams.filter(t => !rec.includes(t.id));
+  $('teams').innerHTML = recT.map(teamTile).join('') + (recT.length && other.length ? `<div class="divider" style="grid-column:1/-1">Eller velg et annet team</div>` : '') + other.map(teamTile).join('');
+  $('teamLead').textContent = rec.length ? `For «${cat.name}» anbefaler vi ${recT.map(t => t.name).join(' eller ')}.` : 'Alle teamene passer for dette. Velg det du vil.';
+
+  $('types').innerHTML = cfg.types.map(t => `<button class="chip ${sel.type === t.id ? 'sel' : ''}" onclick="pick('type','${t.id}')">${t.icon} ${esc(t.name)}</button>`).join('');
+  $('when').innerHTML = cfg.when.map(w => `<button class="chip ${sel.when === w ? 'sel' : ''}" onclick="pick('when','${w}')">${w}</button>`).join('');
+  $('dur').innerHTML = cfg.durations.map(d => `<button class="chip ${sel.dur === d ? 'sel' : ''}" onclick="pick('dur','${d}')">${d}</button>`).join('');
+
+  if (sel.team) $('summary').innerHTML = `<dt>Gjelder</dt><dd>${esc(KO.area(sel.area).name)}</dd><dt>Type</dt><dd>${KO.type(sel.type).icon} ${esc(KO.type(sel.type).name)}</dd><dt>Team</dt><dd>${esc(KO.team(sel.team).name)}</dd><dt>Når</dt><dd>${esc(sel.when || '')}${sel.dur ? ' · ' + esc(sel.dur) : ''}</dd>`;
+
+  const waiting = queue.filter(q => q.status === 'waiting').length, active = queue.filter(q => q.status === 'active').length;
+  $('stats').innerHTML = `<span class="stat">I kø nå<b>${waiting}</b></span><span class="stat">I prat nå<b>${active}</b></span>`;
+
+  $('qlist').innerHTML = cfg.teams.map(t => {
+    const items = queue.filter(q => q.team === t.id).sort((a, b) => (b.status === 'active') - (a.status === 'active') || a.ts - b.ts);
+    if (!items.length) return '';
+    return `<div class="qgroup"><h2>${esc(t.name)}</h2>${items.map(q => `
+      <div class="qitem ${q.status}"><div class="info"><div class="t">${esc(q.from)} · ${esc(KO.type(q.type).name)}</div>
+      <div class="m">${esc(KO.area(q.area).name)} · ${esc(q.when)}${q.dur ? ' · ' + esc(q.dur) : ''}${q.note ? ' · ' + esc(q.note) : ''}</div></div>
+      ${q.status === 'waiting' ? `<button class="go" onclick="setStatus('${q.id}','active')">Start</button>` : `<button class="go" onclick="setStatus('${q.id}','done')">Ferdig</button>`}
+      <button onclick="setStatus('${q.id}','cancelled')">Fjern</button></div>`).join('')}</div>`;
+  }).join('') || '<p class="empty">Ingen i kø. Helt rolig her.</p>';
+  updateNav();
+}
+
+function pickArea(id) {
+  sel.area = id; const rec = KO.area(id).recommend || [];
+  sel.team = rec.length === 1 ? rec[0] : null;  // ett anbefalt team = forhåndsvalgt
+  render(); setTimeout(() => go(2), 180);
+}
+function pickTeam(id) { sel.team = id; render(); setTimeout(() => go(3), 180); }
+function pick(k, v) { sel[k] = v; render(); }
+
+const valid = () => [true, !!sel.area, !!sel.team, !!sel.type && !!sel.when, !!sel.from][step];
+function updateNav() {
+  const flow = typeof step === 'number' && step >= 1;
+  $('footer').style.display = flow || step === 'manage' ? 'flex' : 'none';
+  $('next').classList.toggle('hidden', !flow);
+  $('next').disabled = !valid();
+  $('next').innerHTML = step === 4 ? 'Sett meg i kø <span class="arr">→</span>' : 'Neste <span class="arr">→</span>';
+  $('progress').style.visibility = flow ? 'visible' : 'hidden';
+  [...$('progress').children].forEach((el, i) => el.classList.toggle('on', flow && i < step));
+}
+function go(s) {
+  step = s;
+  document.querySelectorAll('.step').forEach(el => el.classList.remove('show'));
+  $('s-' + s).classList.add('show');
+  $('err').textContent = '';
+  render();
+  if (s === 4) setTimeout(() => $('name').focus(), 300);
+}
+function back() { if (step === 'manage' || step === 1) reset(); else go(step - 1); }
+
+async function next() {
+  if (!valid()) return;
+  if (step < 4) return go(step + 1);
+  $('next').disabled = true;
+  try {
+    await KO.add({ team: sel.team, area: sel.area, type: sel.type, when: sel.when, dur: sel.dur || '', from: sel.from.slice(0, 40), note: $('note').value.trim().slice(0, 80) });
+  } catch (e) { $('err').textContent = 'Fikk ikke sendt. Sjekk nettet og prøv igjen.'; $('next').disabled = false; return; }
+  const pos = waitingIn(sel.team);
+  $('donePos').innerHTML = `${pos}<small>${pos === 1 ? 'Du er neste' : 'plass i køen'}</small>`;
+  $('doneTitle').textContent = `Du står i kø hos ${KO.team(sel.team).name}`;
+  go('done');
+  clearTimeout(window._t); window._t = setTimeout(reset, 8000);
+}
+async function setStatus(id, status) { try { await KO.setStatus(id, status); } catch { alert('Fikk ikke oppdatert. Sjekk nettet.'); } }
+function reset() { sel = {}; $('name').value = ''; $('note').value = ''; clearTimeout(window._t); go(0); }
+
+let idle; const bump = () => { clearTimeout(idle); idle = setTimeout(() => { if (step !== 0) reset(); }, 60000); };
+['pointerdown', 'keydown'].forEach(e => document.addEventListener(e, bump)); bump();
+const tick = () => $('clock').textContent = new Date().toLocaleTimeString('no-NO', { hour: '2-digit', minute: '2-digit' });
+setInterval(tick, 1000); tick();
+KO.start(); render();
+</script>
+</body>
+</html>

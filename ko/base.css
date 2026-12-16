@@ -1,0 +1,18 @@
+@font-face { font-family: 'Fira Sans'; font-weight: 900; src: url('fonts/FiraSans-Black.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Inter'; font-weight: 600; src: url('fonts/Inter-SemiBold.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Inter'; font-weight: 500; src: url('fonts/Inter-Medium.ttf') format('truetype'); font-display: block; }
+
+:root {
+  --dark: #000743; --light: #D6F3FF; --white: #F9FBFF; --pink: #F1B7F2;
+  --g1: #ECEFF6; --g2: #D9DAE2; --g3: #8E90A2; --g4: #53546F;
+  --red: #CF2141; --green: #008447; --yellow: #F6C34A;
+  --snappy: cubic-bezier(1, 0, 0, 1); --smooth: cubic-bezier(0.5, 0, 0, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { font-family: 'Inter', sans-serif; font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; -webkit-font-smoothing: antialiased; }
+h1, h2, .h { font-family: 'Fira Sans', sans-serif; font-weight: 900; letter-spacing: -0.01em; line-height: 1; }
+.sub { font-weight: 600; line-height: 1.2; }
+button { font: inherit; letter-spacing: inherit; border: 0; cursor: pointer; color: inherit; background: none; }
+.rise { animation: rise .6s var(--smooth) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
