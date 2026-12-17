@@ -38,4 +38,7 @@ window.KO_CONFIG = {
 
   when: ['Nå', 'Innen 15 min', 'Innen 1 time', 'Etter lunsj', 'I løpet av dagen'],
   durations: ['2 min', '5 min', '15 min', '30 min', '1 time'],
+
+  // Sign-ups that nobody starts or closes disappear from every screen after this many minutes.
+  staleAfterMin: 120,
 };

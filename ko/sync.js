@@ -21,8 +21,10 @@
 
   function emit() {
     const today = startOfDay();
+    // Sign-ups nobody closed drop off after cfg.staleAfterMin (default 2 hours) without a change.
+    const stale = Date.now() - (cfg.staleAfterMin || 120) * 60000;
     const list = [...items.values()]
-      .filter(i => i.ts >= today && (i.status === 'waiting' || i.status === 'active'))
+      .filter(i => i.ts >= today && (i.updatedAt || i.ts) >= stale && (i.status === 'waiting' || i.status === 'active'))
       .sort((a, b) => a.ts - b.ts);
     listeners.forEach(fn => fn(list, online));
   }
