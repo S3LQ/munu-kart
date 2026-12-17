@@ -39,12 +39,12 @@
   .item.active { background: var(--pink); }
   .item.new { animation: rise .7s var(--smooth) both, flash 1.2s var(--smooth) .7s 3; }
   @keyframes flash { 50% { box-shadow: 0 0 0 5px var(--pink); background: var(--white); } }
-  .av { grid-row: span 2; position: relative; width: 6.4vh; height: 6.4vh; flex: none; }
+  .av { grid-row: span 2; position: relative; width: 11vh; height: 11vh; flex: none; }
   .av img, .av .ini { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-  .av .ini { background: var(--dark); color: var(--light); display: grid; place-items: center; font-weight: 600; font-size: 2.2vh; }
-  .av .nb { position: absolute; right: -.5vh; bottom: -.5vh; min-width: 2.8vh; height: 2.8vh; padding: 0 .6vh; border-radius: 99px; background: var(--white); color: var(--dark); border: .3vh solid var(--light); font-family: 'Fira Sans'; font-weight: 900; font-size: 1.6vh; display: grid; place-items: center; }
+  .av .ini { background: var(--dark); color: var(--light); display: grid; place-items: center; font-weight: 600; font-size: 3.8vh; }
+  .av .nb { position: absolute; right: -.5vh; bottom: -.5vh; min-width: 3.8vh; height: 3.8vh; padding: 0 .8vh; border-radius: 99px; background: var(--white); color: var(--dark); border: .3vh solid var(--light); font-family: 'Fira Sans'; font-weight: 900; font-size: 2.2vh; display: grid; place-items: center; }
   .item.active .av .nb { background: var(--dark); color: var(--pink); border-color: var(--pink); }
-  .from { font-weight: 600; font-size: 2.6vh; display: flex; align-items: center; gap: 1.2vh; min-width: 0; }
+  .from { font-weight: 600; font-size: 3vh; display: flex; align-items: center; gap: 1.2vh; min-width: 0; }
   .from span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tag { font-size: 1.6vh; font-weight: 600; background: var(--dark); color: var(--light); padding: .5vh 1.1vh; border-radius: 999px; white-space: nowrap; flex: none; }
   .meta { font-size: 1.9vh; color: var(--g4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -90,7 +90,7 @@ $('cats').innerHTML = cfg.types.map(c => `<span>${c.icon} ${esc(c.name)}</span>`
 KO.onChange((queue, online) => {
   if (online) everOnline = true;
   $('offline').style.display = !online && everOnline ? 'block' : 'none';
-  const MAX = 6;
+  const MAX = 4;
   $('board').innerHTML = cfg.teams.map(t => {
     const active = queue.filter(q => q.team === t.id && q.status === 'active');
     const waiting = queue.filter(q => q.team === t.id && q.status === 'waiting');

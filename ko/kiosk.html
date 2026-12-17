@@ -335,11 +335,15 @@ function snap() {
   const v = $('video');
   if (!camOn || !stream || !v.videoWidth) return '';
   const cv = $('cv'), cx = cv.getContext('2d'), s = Math.min(v.videoWidth, v.videoHeight);
-  cx.save(); cx.translate(cv.width, 0); cx.scale(-1, 1);   // speilvendt, som forhåndsvisningen
-  cx.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, cv.width, cv.height);
-  cx.restore();
-  // ntfy.sh tar maks 4096 byte i en melding: krymp kvaliteten til bildet får plass.
-  for (const q of [.72, .6, .5, .4, .3]) { const d = cv.toDataURL('image/jpeg', q); if (d.length < 2900) return d; }
+  // ntfy.sh tar maks 4096 byte i en melding. Prøv størst mulig bilde, og krymp størrelse
+  // og kvalitet til det får plass (resten av meldingen trenger ca. 400 byte).
+  for (const px of [144, 128, 112, 96]) {
+    cv.width = cv.height = px;
+    cx.save(); cx.translate(px, 0); cx.scale(-1, 1);   // speilvendt, som forhåndsvisningen
+    cx.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, px, px);
+    cx.restore();
+    for (const q of [.7, .6, .5, .42]) { const d = cv.toDataURL('image/jpeg', q); if (d.length < 3500) return d; }
+  }
   return '';
 }
 $('camnote').addEventListener('click', e => {
