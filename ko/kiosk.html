@@ -31,6 +31,17 @@
   html.jul #v-start { padding-top: 2.6rem; }
   .jul-tag { margin-top: 1.4rem; color: var(--dark); font-size: .95rem; background: #fff; border: 1px solid var(--g1); padding: .45rem .9rem .45rem .7rem; border-radius: 99px; width: fit-content; }
   html:not(.jul) .jul-tag { display: none; }
+  /* Christmas decorations on the front page (drawn by jul.js) */
+  html.jul .hero > .ko-deco { position: absolute; z-index: 16; pointer-events: none; }
+  html.jul .hero > .deco-tree { left: 4%; bottom: 0; }
+  html.jul .hero > .deco-gifts { right: 5%; bottom: 0; }
+  html.jul .hero > .ko-snow { z-index: 17; }
+  html.jul .hero > .ko-sleigh { z-index: 18; }
+  .jul-count { margin-top: .8rem; background: #CF2141; color: #fff; font-weight: 600; font-size: 1rem; padding: .45rem 1rem; border-radius: 99px; display: none; }
+  html.jul .jul-count { display: inline-flex; }
+  html.jul .hero h1 { text-shadow: 0 .2rem 1.2rem rgba(214,243,255,.25); }
+  html.jul body > .ko-snow { position: fixed; z-index: 30; }
+  html.jul #v-done h2::after { content: ' 🎄'; }
   .hero { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 1.4rem; background: var(--light); padding: 2rem 1.6rem; cursor: pointer; }
   .hero h1 { font-size: 4.4rem; max-width: 9ch; }
   .hero .go-big { margin-top: 2.2rem; width: 100%; max-width: 26rem; }
@@ -181,6 +192,7 @@
     <button class="btn btn-primary btn-big go-big" id="b-start">Still deg i kø <span class="arr">→</span></button>
     <div class="tap">Tar under ett minutt</div>
     <div class="jul-tag ko-jul-tag" id="julTag"></div>
+    <div class="jul-count" id="julCount"></div>
   </div>
   <div class="teams-h">Køen nå</div>
   <div class="teams" id="teams0"></div>
@@ -247,7 +259,7 @@
 
 <canvas id="cv" width="96" height="96" hidden></canvas>
 <script src="config.js?v=8"></script>
-<script src="jul.js?v=2"></script>
+<script src="jul.js?v=3"></script>
 <script src="sync.js?v=7"></script>
 <script>
 {
@@ -432,7 +444,8 @@ $('b-send').onclick = async () => {
   $('doneT').textContent = `Du står i kø hos ${KO.team(sel.team).name}`;
   $('shot').style.display = photo ? 'block' : 'none'; if (photo) $('shot').src = photo;
   show('done');
-  if (item.type === 'morsomt' && window.KoConfetti) setTimeout(() => KoConfetti({ count: 140 }), 250);
+  if (window.KoJul && KoJul.on) setTimeout(() => KoJul.burst({ count: item.type === 'morsomt' ? 260 : 160 }), 250);
+  else if (item.type === 'morsomt' && window.KoConfetti) setTimeout(() => KoConfetti({ count: 140 }), 250);
   const t = $('timer'); t.classList.remove('run'); void t.offsetWidth; t.classList.add('run');
   clearTimeout(window._dt); window._dt = setTimeout(reset, 8000);
 };
@@ -472,8 +485,16 @@ setInterval(tick, 1000); tick(); setInterval(renderStart, 30000);
 renderForm(); renderStart(); KO.start();
 if (window.KoJul && KoJul.on) {
   KoJul.lights(document.querySelector('header'), { count: 16 });
-  KoJul.snow(document.querySelector('.hero'), { count: 45, opacity: .9 });
+  const hero = document.querySelector('.hero');
+  hero.insertAdjacentHTML('beforeend', `<div class="ko-deco deco-tree">${KoJul.bigTree(Math.round(innerHeight * .2))}</div>`
+    + `<div class="ko-deco deco-gifts">${KoJul.gifts(Math.round(innerHeight * .075))}</div>`);
+  KoJul.snow(hero, { count: 90, opacity: .95, pile: .045 });
+  KoJul.snow(document.body, { count: 28, color: '150,190,225', opacity: .55, size: .9 });
+  KoJul.sleigh(hero, { every: 40, first: 4, height: Math.round(innerWidth * .07) });
+  KoJul.sparkles(document);
   $('julTag').innerHTML = KoJul.tree(18) + 'God jul fra alle oss i Munu';
+  const cd = () => { $('julCount').textContent = '🎁 ' + KoJul.countdown(); };
+  cd(); setInterval(cd, 600000);
 }
 }
 </script>

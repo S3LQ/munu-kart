@@ -72,7 +72,7 @@
 <div class="offline" id="offline">Mistet kontakten — prøver igjen</div>
 
 <script src="config.js?v=8"></script>
-<script src="jul.js?v=2"></script>
+<script src="jul.js?v=3"></script>
 <script src="sync.js?v=7"></script>
 <script>
 const { cfg, esc } = KO;
@@ -109,7 +109,10 @@ KO.onChange((queue, online) => {
     </div>`;
   }).join('');
   // "Morsomme ting": confetti for a new sign-up of that kind.
-  if (!first && window.KoConfetti && queue.some(q => !seen.has(q.id) && q.type === 'morsomt')) KoConfetti();
+  // At Christmas every new sign-up gets a burst of Christmas confetti.
+  const fresh = first ? [] : queue.filter(q => !seen.has(q.id));
+  if (fresh.length && window.KoJul && KoJul.on && KoJul.burst) KoJul.burst({ count: fresh.some(q => q.type === 'morsomt') ? 280 : 180 });
+  else if (window.KoConfetti && fresh.some(q => q.type === 'morsomt')) KoConfetti();
   queue.forEach(q => seen.add(q.id)); first = false;
 });
 
@@ -123,8 +126,10 @@ KO.start();
 if (window.KoJul && KoJul.on) {
   const top = document.createElement('div'); top.id = 'julTop'; document.body.appendChild(top);
   KoJul.lights(top, { count: 30, height: 30 });
-  KoJul.snow(document.body, { count: 120, opacity: .7, size: 1.3 });
-  document.getElementById('julHi').innerHTML = KoJul.tree(26) + 'God jul';
+  KoJul.snow(document.body, { count: 150, opacity: .75, size: 1.3, pile: .05 });
+  if (KoJul.tv) KoJul.tv(document.body);
+  const hi = () => document.getElementById('julHi').innerHTML = KoJul.tree(26) + 'God jul' + (KoJul.countdown ? ' · ' + KoJul.countdown() : '');
+  hi(); setInterval(hi, 600000);
 }
 // Reload every night at 04:00, so the TV always runs the latest version
 setInterval(() => { const d = new Date(); if (d.getHours() === 4 && d.getMinutes() === 0) location.reload(); }, 60000);
