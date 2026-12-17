@@ -108,7 +108,7 @@
   /* ---------- Ferdig ---------- */
   #v-done { align-items: center; justify-content: center; text-align: center; padding: 2rem; gap: 1rem; }
   .shot { width: 9rem; height: 9rem; border-radius: 50%; object-fit: cover; border: .35rem solid var(--light); display: none; }
-  .pos { font-family: 'Fira Sans'; font-weight: 900; font-size: 7rem; line-height: 1; }
+  .pos { font-family: 'Fira Sans'; font-weight: 900; font-size: 6rem; line-height: 1; letter-spacing: -.02em; }
   .pos-l { font-weight: 600; color: var(--g4); font-size: 1.05rem; }
   #v-done h2 { font-size: 2rem; margin-top: .6rem; }
   #v-done p { color: var(--g4); font-size: 1.05rem; }
@@ -163,10 +163,9 @@
       <div class="seg" id="teams"></div>
     </div>
     <div class="sec dim" id="sec-when">
-      <div class="lbl"><span class="n">3</span>Hva slags prat, og når?</div>
+      <div class="lbl"><span class="n">3</span>Hva slags prat, og hvor lenge?</div>
       <div class="row2">
         <div class="chips" id="types"></div>
-        <div class="chips" id="when"></div>
         <div class="chips" id="dur"></div>
       </div>
     </div>
@@ -205,8 +204,8 @@
 </section>
 
 <canvas id="cv" width="96" height="96" hidden></canvas>
-<script src="config.js?v=4"></script>
-<script src="sync.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="sync.js?v=5"></script>
 <script>
 {
 const { cfg, esc } = KO;
@@ -247,7 +246,7 @@ function renderStart() {
     return `<div class="tcard"><b>${esc(t.name)}</b><small>${esc(t.desc || '')}</small>
       <div class="st">${a.length ? `<span class="pill busy">${a.length} i prat</span>` : ''}${w.length ? `<span class="pill">${w.length} i kø</span>` : a.length ? '' : '<span class="pill free">Ledig</span>'}</div>
       <div class="people">${a.map(q => `<div class="person act">${face(q)}<span>${esc(q.from)}</span><span class="tag">i prat</span></div>`).join('')}
-        ${w.slice(0, 5).map((q, i) => `<div class="person">${face(q)}<span>${esc(q.from)}</span><small>${i + 1}. i kø · ${mins(q.ts)}</small></div>`).join('')}
+        ${w.slice(0, 5).map((q, i) => `<div class="person">${face(q)}<span>${esc(q.from)}</span><small>${q.no ? 'Nr. ' + esc(q.no) + ' · ' : ''}${mins(q.ts)}</small></div>`).join('')}
         ${w.length > 5 ? `<div class="none">+ ${w.length - 5} til</div>` : ''}${!w.length && !a.length ? '<div class="none">Ingen i kø. Bare kom bort.</div>' : ''}</div></div>`;
   }).join('');
 }
@@ -257,12 +256,11 @@ function renderForm() {
   $('areas').innerHTML = cfg.areas.map(a => `<button class="area ${sel.area === a.id ? 'sel' : ''}" data-area="${a.id}">
     <span class="ic">${icon(a)}</span><span><b>${esc(a.name)}</b><small>${esc(a.hint || '')}</small></span></button>`).join('');
   $('types').innerHTML = cfg.types.map(t => `<button class="chip ${sel.type === t.id ? 'sel' : ''}" data-type="${t.id}">${t.icon} ${esc(t.name)}</button>`).join('');
-  $('when').innerHTML = cfg.when.map(w => `<button class="chip ${sel.when === w ? 'sel' : ''}" data-when="${esc(w)}">${esc(w)}</button>`).join('');
   $('dur').innerHTML = cfg.durations.map(d => `<button class="chip ${sel.dur === d ? 'sel' : ''}" data-dur="${esc(d)}">${esc(d)}</button>`).join('');
   renderTeams();
   $('sec-team').classList.toggle('dim', !sel.area);
   $('sec-when').classList.toggle('dim', !sel.team);
-  $('sec-name').classList.toggle('dim', !(sel.type && sel.when));
+  $('sec-name').classList.toggle('dim', !(sel.type && sel.dur));
   renderSum();
 }
 function renderTeams() {
@@ -279,10 +277,10 @@ function renderSum() {
   const parts = [];
   if (sel.team) parts.push(`<b>${esc(KO.team(sel.team).name)}</b>`);
   if (sel.type) parts.push(esc(KO.type(sel.type).name));
-  if (sel.when) parts.push(esc(sel.when) + (sel.dur ? ' · ' + esc(sel.dur) : ''));
-  const ok = sel.area && sel.team && sel.type && sel.when && (sel.from || '').length > 0;
+  if (sel.dur) parts.push(esc(sel.dur));
+  const ok = sel.area && sel.team && sel.type && sel.dur && (sel.from || '').length > 0;
   $('b-send').disabled = !ok;
-  $('sum').innerHTML = parts.length ? parts.join(' · ') + (ok ? '' : '<br>' + (!sel.type || !sel.when ? 'Velg type og tidspunkt' : 'Skriv navnet ditt'))
+  $('sum').innerHTML = parts.length ? parts.join(' · ') + (ok ? '' : '<br>' + (!sel.type || !sel.dur ? 'Velg type og hvor lenge' : 'Skriv navnet ditt'))
     : 'Velg hva det gjelder for å starte.';
 }
 function scrollTo(id) { setTimeout(() => { const el = $(id); $('scroll').scrollTo({ top: el.offsetTop - 12, behavior: 'smooth' }); }, 120); }
@@ -294,9 +292,8 @@ $('v-form').addEventListener('click', e => {
     sel.team = rec.length === 1 ? rec[0] : (rec.includes(sel.team) ? sel.team : null);
     renderForm(); scrollTo(sel.team ? 'sec-when' : 'sec-team');
   } else if (b.dataset.team) { sel.team = b.dataset.team; renderForm(); scrollTo('sec-when'); }
-  else if (b.dataset.type) { sel.type = b.dataset.type; renderForm(); if (sel.when) scrollTo('sec-name'); }
-  else if (b.dataset.when) { sel.when = b.dataset.when; renderForm(); if (sel.type) scrollTo('sec-name'); }
-  else if (b.dataset.dur) { sel.dur = sel.dur === b.dataset.dur ? '' : b.dataset.dur; renderForm(); }
+  else if (b.dataset.type) { sel.type = b.dataset.type; renderForm(); if (sel.dur) scrollTo('sec-name'); }
+  else if (b.dataset.dur) { sel.dur = b.dataset.dur; renderForm(); if (sel.type) scrollTo('sec-name'); }
 });
 $('name').addEventListener('input', e => { sel.from = e.target.value.trim(); renderSum(); });
 $('name').addEventListener('focus', () => scrollTo('sec-name'));
@@ -343,13 +340,14 @@ $('camnote').addEventListener('click', e => {
 $('b-send').onclick = async () => {
   const b = $('b-send'); b.disabled = true;
   const photo = snap();
-  const item = { team: sel.team, area: sel.area, type: sel.type, when: sel.when, dur: sel.dur || '',
+  const ahead = waiting(sel.team).length, no = KO.nextNo();
+  const item = { no, team: sel.team, area: sel.area, type: sel.type, when: '', dur: sel.dur || '',
                  from: sel.from.slice(0, 40), note: $('note').value.trim().slice(0, 80) };
   if (photo) item.photo = photo;
   try { await KO.add(item); }
   catch (e) { $('sum').innerHTML = '<span class="err">Fikk ikke sendt. Sjekk nettet og prøv igjen.</span>'; b.disabled = false; return; }
-  const pos = waiting(sel.team).length || 1;
-  $('pos').textContent = pos; $('posL').textContent = pos === 1 ? 'Du er neste' : 'plass i køen';
+  $('pos').textContent = 'Nr. ' + no;
+  $('posL').textContent = ahead === 0 ? 'Du er neste' : `${ahead} foran deg i køen`;
   $('doneT').textContent = `Du står i kø hos ${KO.team(sel.team).name}`;
   $('shot').style.display = photo ? 'block' : 'none'; if (photo) $('shot').src = photo;
   show('done');
@@ -371,7 +369,7 @@ function renderAdmin() {
     const items = queue.filter(q => q.team === t.id).sort((a, b) => (b.status === 'active') - (a.status === 'active') || a.ts - b.ts);
     if (!items.length) return '';
     return `<div class="qg"><h3>${esc(t.name)}</h3>${items.map(q => `<div class="qi ${q.status === 'active' ? 'active' : ''}">${face(q)}
-      <div class="in"><div class="t">${esc(q.from)} · ${esc(KO.type(q.type).name)}</div><div class="m">${esc(KO.area(q.area).name)} · ${esc(q.when)}${q.note ? ' · ' + esc(q.note) : ''}</div></div>
+      <div class="in"><div class="t">${esc(q.from)} · ${esc(KO.type(q.type).name)}</div><div class="m">${[q.no ? 'Nr. ' + q.no : '', KO.area(q.area).name, q.dur, q.note].filter(Boolean).map(esc).join(' · ')}</div></div>
       ${q.status === 'waiting' ? `<button class="go" data-id="${esc(q.id)}" data-st="active">Start</button>` : `<button class="go" data-id="${esc(q.id)}" data-st="done">Ferdig</button>`}
       <button data-id="${esc(q.id)}" data-st="cancelled">Fjern</button></div>`).join('')}</div>`;
   }).join('');

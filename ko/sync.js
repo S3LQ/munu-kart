@@ -76,6 +76,13 @@
     cfg,
     onChange(fn) { listeners.push(fn); },
     add(data) { return publish({ t: 'add', id: uid(), ...data }); },
+    // Dagens kønummer: 1 for første innmelding i dag, og så oppover. Starter aldri på 0.
+    nextNo() {
+      const today = startOfDay();
+      let max = 0, n = 0;
+      for (const i of items.values()) if (i.ts >= today) { n++; if (+i.no > max) max = +i.no; }
+      return Math.max(max, n) + 1;
+    },
     setStatus(id, status) { return publish({ t: 'status', id, status }); },
     team: id => cfg.teams.find(t => t.id === id) || { name: '?' },
     area: id => cfg.areas.find(c => c.id === id) || { name: '', icon: '', recommend: [] },

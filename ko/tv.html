@@ -64,8 +64,8 @@
 </footer>
 <div class="offline" id="offline">Mistet kontakten — prøver igjen</div>
 
-<script src="config.js?v=4"></script>
-<script src="sync.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="sync.js?v=5"></script>
 <script>
 const { cfg, esc } = KO;
 const $ = id => document.getElementById(id);
@@ -88,9 +88,9 @@ KO.onChange((queue, online) => {
     const waiting = queue.filter(q => q.team === t.id && q.status === 'waiting');
     const room = Math.max(1, MAX - active.length);
     const item = (q, i) => `<div class="item ${q.status} ${!first && !seen.has(q.id) ? 'new' : ''}">
-        <div class="av">${photo(q)}<span class="nb">${q.status === 'active' ? '●' : i + 1}</span></div>
+        <div class="av">${photo(q)}<span class="nb">${q.status === 'active' ? '●' : esc(q.no || i + 1)}</span></div>
         <div class="from"><span>${esc(q.from)}</span><span class="tag">${KO.type(q.type).icon} ${esc(KO.type(q.type).name)}</span></div>
-        <div class="meta">${q.status === 'active' ? since(q.updatedAt || q.ts) : `${esc(KO.area(q.area).name)} · ${esc(q.when)}${q.dur ? ' · ' + esc(q.dur) : ''} · ${ago(q.ts)}`}${q.note ? ' · ' + esc(q.note) : ''}</div>
+        <div class="meta">${q.status === 'active' ? since(q.updatedAt || q.ts) : [KO.area(q.area).name, q.when, q.dur, ago(q.ts)].filter(Boolean).map(esc).join(' · ')}${q.note ? ' · ' + esc(q.note) : ''}</div>
       </div>`;
     return `<div class="col">
       <h2>${esc(t.name)}</h2>${t.desc ? `<div class="desc">${esc(t.desc)}</div>` : ''}
