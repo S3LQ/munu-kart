@@ -12,7 +12,7 @@
   .view { display: none; flex: 1; min-height: 0; flex-direction: column; }
   .view.on { display: flex; animation: rise .45s var(--smooth) both; }
 
-  header { background: var(--dark); color: var(--light); height: 3.6rem; padding: 0 1.6rem; display: flex; align-items: center; gap: 1rem; flex: none; }
+  header { position: relative; z-index: 20; background: var(--dark); color: var(--light); height: 3.6rem; padding: 0 1.6rem; display: flex; align-items: center; gap: 1rem; flex: none; }
   header img { height: 1.6rem; }
   header .sp { flex: 1; }
   header .clock { font-family: 'Fira Sans'; font-weight: 900; font-size: 1.3rem; }
@@ -21,7 +21,16 @@
   .live.on i { background: #6fe3a0; box-shadow: 0 0 0 .25rem rgba(111,227,160,.2); }
 
   /* ---------- Start ---------- */
-  #v-start { padding: 2.4rem 1.6rem 1.6rem; gap: 1.6rem; }
+  #v-start { position: relative; padding: 3rem 1.6rem 1.6rem; gap: 1.6rem; }
+  #v-start > * { position: relative; z-index: 16; }
+  #v-start > .ko-snow { position: absolute; z-index: 15; }
+  html.jul .hero { position: relative; overflow: hidden; background: var(--dark); color: var(--white); border-radius: 1.4rem; padding: 2.2rem 1.6rem 1.6rem; }
+  html.jul .hero h1 { color: var(--white); }
+  html.jul .hero p { color: var(--light); opacity: .85; }
+  html.jul .hero > :not(.ko-snow) { position: relative; z-index: 16; }
+  html.jul #v-start { padding-top: 2.6rem; }
+  .jul-tag { margin-top: 1rem; color: var(--dark); font-size: .95rem; background: #fff; border: 1px solid var(--g1); padding: .45rem .9rem .45rem .7rem; border-radius: 99px; width: fit-content; }
+  html:not(.jul) .jul-tag { display: none; }
   .hero h1 { font-size: 3.2rem; }
   .hero h1 i { display: inline-block; width: .2em; height: .2em; border-radius: 50%; background: var(--pink); margin-left: .05em; }
   .hero p { margin-top: .7rem; font-size: 1.1rem; color: var(--g4); max-width: 30ch; }
@@ -142,6 +151,7 @@
   <div class="hero">
     <h1>Trenger du en prat<i></i></h1>
     <p>Si hva det gjelder, så finner vi riktig team. Du dukker opp på storskjermen.</p>
+    <div class="jul-tag ko-jul-tag" id="julTag"></div>
   </div>
   <div class="teams" id="teams0"></div>
   <div class="start-foot">
@@ -204,8 +214,9 @@
 </section>
 
 <canvas id="cv" width="96" height="96" hidden></canvas>
-<script src="config.js?v=5"></script>
-<script src="sync.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="jul.js?v=1"></script>
+<script src="sync.js?v=6"></script>
 <script>
 {
 const { cfg, esc } = KO;
@@ -388,6 +399,11 @@ let idle; const bump = () => { clearTimeout(idle); idle = setTimeout(() => { if 
 const tick = () => $('clock').textContent = new Date().toLocaleTimeString('no-NO', { hour: '2-digit', minute: '2-digit' });
 setInterval(tick, 1000); tick(); setInterval(renderStart, 30000);
 renderForm(); renderStart(); KO.start();
+if (window.KoJul && KoJul.on) {
+  KoJul.lights(document.querySelector('header'), { count: 16 });
+  KoJul.snow(document.querySelector('.hero'), { count: 45, opacity: .9 });
+  $('julTag').innerHTML = KoJul.tree(18) + 'God jul fra alle oss i Munu';
+}
 }
 </script>
 </body>

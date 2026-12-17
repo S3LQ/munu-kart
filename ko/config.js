@@ -6,6 +6,9 @@ window.KO_CONFIG = {
   // Fungerer som et passord: hold det hemmelig og unikt.
   topic: 'munu-ko-d1ed0b811ab9',
 
+  // Juletema (lysslynge og snø): 'auto' = 1. desember–6. januar, 'jul' = alltid, 'off' = aldri.
+  theme: 'auto',
+
   // Teamene som sitter sammen. Rekkefølgen her er rekkefølgen på TV-en.
   teams: [
     { id: 'psq',   name: 'PSQ',            desc: 'Spesialistsupport og kundesaker' },
