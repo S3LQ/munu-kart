@@ -85,5 +85,63 @@
     <path d="M12 2 6 10h3l-4 6h4l-3 4h12l-3-4h4l-4-6h3z" fill="${c}"/><rect x="10.5" y="20" width="3" height="3" fill="#8a5a3c"/>
     <circle cx="12" cy="2.5" r="1.6" fill="#F6C34A"/></svg>`;
 
-  window.KoJul = { on, lights, snow, tree };
+  // Santa hat, drawn on a canvas context. (x, y) is the top-left corner of a w-wide box;
+  // the hat is about 0.62 w tall, the brim sits at the bottom of that box.
+  function hat(cx, x, y, w) {
+    const P = (px, py) => [x + px * w, y + py * w];
+    cx.save();
+    // red body, slightly bent to the right
+    cx.beginPath();
+    cx.moveTo(...P(.06, .50));
+    cx.bezierCurveTo(...P(.12, .18), ...P(.42, .02), ...P(.74, .06));
+    cx.bezierCurveTo(...P(.88, .08), ...P(.96, .20), ...P(.93, .30));
+    cx.bezierCurveTo(...P(.86, .22), ...P(.80, .30), ...P(.86, .50));
+    cx.closePath();
+    const g = cx.createLinearGradient(...P(0, 0), ...P(0, .5));
+    g.addColorStop(0, '#e0304f'); g.addColorStop(1, '#b0182f');
+    cx.fillStyle = g; cx.fill();
+    // white brim
+    cx.beginPath();
+    const [bx, by] = P(0, .44), bw = w, bh = w * .17, r = bh / 2;
+    cx.moveTo(bx + r, by); cx.lineTo(bx + bw - r, by); cx.arc(bx + bw - r, by + r, r, -Math.PI / 2, Math.PI / 2);
+    cx.lineTo(bx + r, by + bh); cx.arc(bx + r, by + r, r, Math.PI / 2, Math.PI * 1.5); cx.closePath();
+    cx.fillStyle = '#ffffff'; cx.shadowColor = 'rgba(0,7,67,.25)'; cx.shadowBlur = w * .03; cx.fill();
+    // pom-pom
+    cx.beginPath(); cx.arc(...P(.92, .31), w * .085, 0, 6.283); cx.fill();
+    cx.restore();
+  }
+
+  window.KoJul = { on, lights, snow, tree, hat };
+
+  // Confetti over the whole page for a few seconds. Works all year, not only at Christmas.
+  window.KoConfetti = function confetti({ count = 180, ms = 4200 } = {}) {
+    if (reduce) return;
+    const cv = document.createElement('canvas');
+    cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999';
+    document.body.appendChild(cv);
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const cx = cv.getContext('2d'); cx.scale(dpr, dpr);
+    const cols = ['#000743', '#D6F3FF', '#F1B7F2', '#CF2141', '#F6C34A', '#2fbf71'];
+    const s = Math.max(W, H) / 1000;
+    const bits = Array.from({ length: count }, (_, i) => {
+      const left = i % 2 === 0;   // two cannons, bottom corners
+      return { x: left ? -10 : W + 10, y: H * .85, vx: (left ? 1 : -1) * (4 + Math.random() * 9) * s, vy: -(9 + Math.random() * 11) * s,
+               w: (6 + Math.random() * 8) * s, h: (3 + Math.random() * 5) * s, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4,
+               c: cols[i % cols.length], wob: Math.random() * 6.28 };
+    });
+    const t0 = performance.now();
+    (function frame(t) {
+      const k = (t - t0) / ms;
+      cx.clearRect(0, 0, W, H);
+      cx.globalAlpha = k > .75 ? Math.max(0, 1 - (k - .75) / .25) : 1;
+      for (const b of bits) {
+        b.vy += .28 * s; b.vx *= .985; b.vy *= .985; b.wob += .15;
+        b.x += b.vx + Math.sin(b.wob) * .6 * s; b.y += b.vy; b.r += b.vr;
+        cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.scale(1, Math.cos(b.wob));
+        cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
+      }
+      if (k < 1) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
+  };
 })();

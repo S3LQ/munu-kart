@@ -117,6 +117,9 @@
   .cam.took img { display: block; }
   .cam .cd { position: absolute; inset: 0; display: none; place-items: center; font-family: 'Fira Sans'; font-weight: 900; font-size: 5rem; color: #fff; text-shadow: 0 .2rem 1rem rgba(0,7,67,.5); }
   .cam.counting .cd { display: grid; }
+  .cam #took { transform: none; }
+  #hatcv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+  .cam.hat:not(.off):not(.took) #hatcv { display: block; }
   .cam .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   .cam .flash.go { animation: flash .5s ease-out; }
   @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
@@ -215,7 +218,7 @@
     <div class="sec dim" id="sec-photo">
       <div class="lbl"><span class="n">5</span>Bilde til storskjermen <span class="hint">Valgfritt</span></div>
       <div class="photo">
-        <div class="cam off" id="cam"><video id="video" playsinline muted></video><img id="took" alt=""><div class="ph" id="camPh">☺</div><div class="cd" id="cd">3</div><div class="flash" id="flash"></div></div>
+        <div class="cam off" id="cam"><video id="video" playsinline muted></video><img id="took" alt=""><canvas id="hatcv" width="200" height="200"></canvas><div class="ph" id="camPh">☺</div><div class="cd" id="cd">3</div><div class="flash" id="flash"></div></div>
         <div class="pbtns" id="pbtns"></div>
       </div>
     </div>
@@ -244,7 +247,7 @@
 
 <canvas id="cv" width="96" height="96" hidden></canvas>
 <script src="config.js?v=8"></script>
-<script src="jul.js?v=1"></script>
+<script src="jul.js?v=2"></script>
 <script src="sync.js?v=7"></script>
 <script>
 {
@@ -341,15 +344,26 @@ $('name').addEventListener('focus', () => scrollTo('sec-name'));
 /* ---------- camera ----------
    Optional. A live preview, and the photo is only taken when the person presses "Ta bilde"
    (3-2-1 countdown). They can retake it or skip it. The photo is shrunk and sent with the message. */
+// Christmas: a santa hat over the preview and on the photo. Same box in both, so what you see is what you get.
+const hatOn = () => !!(window.KoJul && KoJul.on && KoJul.hat) && !sel.noHat;
+const hatBox = px => { const w = px * .62; return [px * .19, px * .27 - w * .5, w]; };
+function drawHatPreview() {
+  const c = $('hatcv'), cx = c.getContext('2d');
+  cx.clearRect(0, 0, c.width, c.height);
+  if (hatOn()) KoJul.hat(cx, ...hatBox(c.width));
+}
 function renderPhoto() {
   const has = !!sel.photo, cam = $('cam');
   cam.classList.toggle('took', has);
+  cam.classList.toggle('hat', hatOn()); drawHatPreview();
+  const hatLink = window.KoJul && KoJul.on && KoJul.hat
+    ? `<button class="linkbtn sm" id="b-hat">${sel.noHat ? 'Med nisselue' : 'Uten nisselue'}</button>` : '';
   if (has) $('took').src = sel.photo;
   $('pbtns').innerHTML = !navigator.mediaDevices || (!stream && !has)
     ? '<p>Kameraet er ikke tilgjengelig. Du vises med initialene dine.</p>'
     : has
       ? `<p>Sånn ser du ut på storskjermen.</p><button class="btn btn-ghost" id="b-retake">Ta nytt bilde</button><button class="linkbtn sm" id="b-nophoto">Fjern bildet</button>`
-      : `<button class="btn btn-primary" id="b-snap" ${counting ? 'disabled' : ''}>📷 Ta bilde</button><p>Uten bilde vises du med initialene dine.</p>`;
+      : `<button class="btn btn-primary" id="b-snap" ${counting ? 'disabled' : ''}>📷 Ta bilde</button><p>${hatOn() ? 'Still deg så lua havner på hodet.' : 'Uten bilde vises du med initialene dine.'}</p>${hatLink}`;
   renderSum();
 }
 async function startCam() {
@@ -377,6 +391,7 @@ function snap() {
     cx.save(); cx.translate(px, 0); cx.scale(-1, 1);   // mirrored, like the preview
     cx.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, px, px);
     cx.restore();
+    if (hatOn()) KoJul.hat(cx, ...hatBox(px));
     for (const q of [.7, .6, .5, .42]) { const d = cv.toDataURL('image/jpeg', q); if (d.length < 3500) return d; }
   }
   return '';
@@ -399,6 +414,7 @@ $('pbtns').addEventListener('click', e => {
   if (id === 'b-snap') countdown();
   if (id === 'b-retake') { sel.photo = null; countdown(); }
   if (id === 'b-nophoto') { sel.photo = null; renderPhoto(); }
+  if (id === 'b-hat') { sel.noHat = !sel.noHat; renderPhoto(); }
 });
 
 /* ---------- send ---------- */
@@ -416,6 +432,7 @@ $('b-send').onclick = async () => {
   $('doneT').textContent = `Du står i kø hos ${KO.team(sel.team).name}`;
   $('shot').style.display = photo ? 'block' : 'none'; if (photo) $('shot').src = photo;
   show('done');
+  if (item.type === 'morsomt' && window.KoConfetti) setTimeout(() => KoConfetti({ count: 140 }), 250);
   const t = $('timer'); t.classList.remove('run'); void t.offsetWidth; t.classList.add('run');
   clearTimeout(window._dt); window._dt = setTimeout(reset, 8000);
 };
