@@ -44,11 +44,28 @@
     es.onerror = () => { online = false; emitSoon(); if (es.readyState === 2) setTimeout(connect, 3000); };
   }
 
+  // ntfy.sh avviser innsending fra nettsider på andre domener (403 uten CORS).
+  // I kiosk-appen (munu-ko.apk) sendes det derfor via appen, som ntfy godtar.
+  const pending = {};
+  window.__koNativeDone = (id, status) => { const p = pending[id]; if (!p) return; delete pending[id]; status >= 200 && status < 300 ? p.ok() : p.fail(new Error('Publisering feilet: ' + status)); };
+  function viaApp(body) {
+    return new Promise((ok, fail) => {
+      const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      pending[id] = { ok, fail };
+      setTimeout(() => { if (pending[id]) { delete pending[id]; fail(new Error('Tidsavbrudd')); } }, 15000);
+      window.MunuKoNative.publish(TOPIC, body, id);
+    });
+  }
+
   async function publish(ev) {
     ev.ts = ev.ts || Date.now();
-    // text/plain uten ekstra headere = ingen CORS-preflight
-    const r = await fetch(`${BASE}/${encodeURIComponent(TOPIC)}`, { method: 'POST', body: JSON.stringify(ev) });
-    if (!r.ok) throw new Error('Publisering feilet: ' + r.status);
+    const body = JSON.stringify(ev);
+    if (window.MunuKoNative && !qs.get('ntfy')) {
+      await viaApp(body);
+    } else {
+      const r = await fetch(`${BASE}/${encodeURIComponent(TOPIC)}`, { method: 'POST', body });
+      if (!r.ok) throw new Error('Publisering feilet: ' + r.status);
+    }
     apply(ev); emitSoon();   // vis med en gang lokalt
     return ev;
   }
