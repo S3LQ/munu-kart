@@ -21,7 +21,7 @@
   .live.on i { background: #6fe3a0; box-shadow: 0 0 0 .25rem rgba(111,227,160,.2); }
 
   /* ---------- Start ---------- */
-  #v-start { position: relative; padding: 3rem 1.6rem 1.6rem; gap: 1.6rem; }
+  #v-start { position: relative; padding: 2rem 1.6rem 1.4rem; gap: 1.4rem; }
   #v-start > * { position: relative; z-index: 16; }
   #v-start > .ko-snow { position: absolute; z-index: 15; }
   html.jul .hero { position: relative; overflow: hidden; background: var(--dark); color: var(--white); border-radius: 1.4rem; padding: 2.2rem 1.6rem 1.6rem; }
@@ -29,16 +29,30 @@
   html.jul .hero p { color: var(--light); opacity: .85; }
   html.jul .hero > :not(.ko-snow) { position: relative; z-index: 16; }
   html.jul #v-start { padding-top: 2.6rem; }
-  .jul-tag { margin-top: 1rem; color: var(--dark); font-size: .95rem; background: #fff; border: 1px solid var(--g1); padding: .45rem .9rem .45rem .7rem; border-radius: 99px; width: fit-content; }
+  .jul-tag { margin-top: 1.4rem; color: var(--dark); font-size: .95rem; background: #fff; border: 1px solid var(--g1); padding: .45rem .9rem .45rem .7rem; border-radius: 99px; width: fit-content; }
   html:not(.jul) .jul-tag { display: none; }
-  .hero h1 { font-size: 3.2rem; }
+  .hero { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 1.4rem; background: var(--light); padding: 2rem 1.6rem; cursor: pointer; }
+  .hero h1 { font-size: 4.4rem; max-width: 9ch; }
+  .hero .go-big { margin-top: 2.2rem; width: 100%; max-width: 26rem; }
+  .hero .tap { margin-top: 1rem; font-size: .9rem; color: var(--g4); }
+  html.jul .hero .tap { color: var(--light); opacity: .7; }
+  html.jul .hero .go-big { background: var(--light); color: var(--dark); }
   .hero h1 i { display: inline-block; width: .2em; height: .2em; border-radius: 50%; background: var(--pink); margin-left: .05em; }
-  .hero p { margin-top: .7rem; font-size: 1.1rem; color: var(--g4); max-width: 30ch; }
-  .teams { display: flex; flex-direction: column; gap: .9rem; flex: 1; min-height: 0; }
-  .tcard { flex: 1; min-height: 0; overflow: hidden; background: #fff; border: 1px solid var(--g1); border-radius: 1.2rem; padding: 1.2rem 1.3rem; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr; gap: .2rem 1rem; align-content: start; box-shadow: 0 .1rem .4rem rgba(0,7,67,.04); }
+  .hero p { margin-top: 1rem; font-size: 1.25rem; color: var(--g4); max-width: 28ch; }
+  .teams-h { font-weight: 600; font-size: .95rem; color: var(--g4); margin-bottom: -.6rem; }
+  .teams { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .7rem; flex: none; }
+  .tcard { min-height: 0; overflow: hidden; background: #fff; border: 1px solid var(--g1); border-radius: 1.1rem; padding: 1rem 1rem .9rem; display: flex; flex-direction: column; gap: .35rem; box-shadow: 0 .1rem .4rem rgba(0,7,67,.04); }
+  .tcard b { font-size: 1.1rem !important; }
+  .tcard small { display: none; }
+  .tcard .st { order: 2; }
+  .tcard .faces { order: 3; display: flex; margin-top: .35rem; min-height: 2.2rem; align-items: center; }
+  .tcard .faces .face { width: 2.2rem; height: 2.2rem; border: 2px solid #fff; margin-left: -.55rem; font-size: .7rem; }
+  .tcard .faces .face:first-child { margin-left: 0; }
+  .tcard .faces .more { margin-left: .4rem; font-size: .8rem; color: var(--g4); font-weight: 600; }
+  .tcard .faces .none { margin: 0; font-size: .82rem; }
   .tcard b { font-family: 'Fira Sans'; font-weight: 900; font-size: 1.35rem; }
   .tcard small { color: var(--g4); font-size: .85rem; grid-column: 1; }
-  .tcard .st { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: .4rem; align-self: start; align-items: center; }
+  .tcard .st { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
   .pill { font-size: .8rem; font-weight: 600; padding: .35rem .7rem; border-radius: 99px; background: var(--light); white-space: nowrap; }
   .pill.busy { background: var(--pink); }
   .pill.free { background: var(--g1); color: var(--g4); }
@@ -97,17 +111,27 @@
   .chip.sel { background: var(--dark); border-color: var(--dark); color: var(--light); }
   .row2 { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.2rem; }
 
-  .who { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 1rem; align-items: center; }
-  .cam { width: 5.6rem; height: 5.6rem; border-radius: 50%; overflow: hidden; background: var(--g1); position: relative; flex: none; }
+  .photo { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 1.4rem; align-items: center; }
+  .cam { width: 11rem; height: 11rem; border-radius: 50%; overflow: hidden; background: var(--g1); position: relative; flex: none; border: .3rem solid var(--light); }
+  .cam img { position: absolute; inset: 0; display: none; transform: none; }
+  .cam.took img { display: block; }
+  .cam .cd { position: absolute; inset: 0; display: none; place-items: center; font-family: 'Fira Sans'; font-weight: 900; font-size: 5rem; color: #fff; text-shadow: 0 .2rem 1rem rgba(0,7,67,.5); }
+  .cam.counting .cd { display: grid; }
+  .cam .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .cam .flash.go { animation: flash .5s ease-out; }
+  @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
+  .pbtns { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+  .pbtns .btn { height: 3.2rem; font-size: 1.05rem; }
+  .pbtns p { font-size: .85rem; color: var(--g4); line-height: 1.35; max-width: 24ch; }
   .cam video, .cam img { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
   .cam .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--g3); font-size: 1.6rem; }
   .cam.off video { display: none; }
+  .cam.took video { visibility: hidden; }
   .fields { display: flex; flex-direction: column; gap: .6rem; }
   input.txt { width: 100%; height: 3.3rem; font: inherit; font-size: 1.1rem; padding: 0 1.1rem; border-radius: .9rem; border: 2px solid var(--g2); background: #fff; color: var(--dark); outline: none; user-select: text; }
   input.txt:focus { border-color: var(--dark); }
   input.small { height: 2.8rem; font-size: .95rem; }
-  .camnote { margin-top: .7rem; display: flex; align-items: center; gap: .7rem; font-size: .82rem; color: var(--g4); }
-  .camnote button { font-weight: 600; color: var(--dark); text-decoration: underline; text-underline-offset: .2rem; padding: .3rem; }
+  .linkbtn.sm { font-size: .9rem; padding: .4rem 0; text-decoration: underline; text-underline-offset: .2rem; }
 
   .bar { flex: none; border-top: 1px solid var(--g1); background: #fff; padding: .9rem 1.6rem 1.1rem; display: flex; align-items: center; gap: 1rem; }
   .bar .sum { flex: 1; min-width: 0; font-size: .9rem; color: var(--g4); line-height: 1.35; }
@@ -148,14 +172,16 @@
 
 <!-- START -->
 <section class="view on" id="v-start">
-  <div class="hero">
-    <h1>Trenger du en prat<i></i></h1>
+  <div class="hero" id="hero">
+    <h1>Trenger du en prat?</h1>
     <p>Si hva det gjelder, så finner vi riktig team. Du dukker opp på storskjermen.</p>
+    <button class="btn btn-primary btn-big go-big" id="b-start">Still deg i kø <span class="arr">→</span></button>
+    <div class="tap">Tar under ett minutt</div>
     <div class="jul-tag ko-jul-tag" id="julTag"></div>
   </div>
+  <div class="teams-h">Køen nå</div>
   <div class="teams" id="teams0"></div>
   <div class="start-foot">
-    <button class="btn btn-primary btn-big" id="b-start">Still deg i kø <span class="arr">→</span></button>
     <button class="linkbtn" id="b-admin">Start eller avslutt en prat</button>
   </div>
 </section>
@@ -181,14 +207,17 @@
     </div>
     <div class="sec dim" id="sec-name">
       <div class="lbl"><span class="n">4</span>Hvem er du?</div>
-      <div class="who">
-        <div class="cam off" id="cam"><video id="video" playsinline muted></video><div class="ph" id="camPh">☺</div></div>
-        <div class="fields">
-          <input class="txt" id="name" placeholder="Navnet ditt" maxlength="40" autocomplete="off" autocapitalize="words">
-          <input class="txt small" id="note" placeholder="Kort stikkord (valgfritt)" maxlength="80" autocomplete="off">
-        </div>
+      <div class="fields">
+        <input class="txt" id="name" placeholder="Navnet ditt" maxlength="40" autocomplete="off" autocapitalize="words">
+        <input class="txt small" id="note" placeholder="Kort stikkord (valgfritt)" maxlength="80" autocomplete="off">
       </div>
-      <div class="camnote" id="camnote"></div>
+    </div>
+    <div class="sec dim" id="sec-photo">
+      <div class="lbl"><span class="n">5</span>Bilde til storskjermen <span class="hint">Valgfritt</span></div>
+      <div class="photo">
+        <div class="cam off" id="cam"><video id="video" playsinline muted></video><img id="took" alt=""><div class="ph" id="camPh">☺</div><div class="cd" id="cd">3</div><div class="flash" id="flash"></div></div>
+        <div class="pbtns" id="pbtns"></div>
+      </div>
     </div>
   </div>
   <div class="bar">
@@ -214,14 +243,14 @@
 </section>
 
 <canvas id="cv" width="96" height="96" hidden></canvas>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script src="jul.js?v=1"></script>
 <script src="sync.js?v=6"></script>
 <script>
 {
 const { cfg, esc } = KO;
 const $ = id => document.getElementById(id);
-let queue = [], online = false, sel = {}, view = 'start', camOn = true, stream = null;
+let queue = [], online = false, sel = {}, view = 'start', stream = null, counting = false;
 const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 const face = q => q.photo && /^data:image\/jpeg;base64,/.test(q.photo)
   ? `<img class="face" src="${q.photo}" alt="">` : `<span class="face">${esc(initials(q.from))}</span>`;
@@ -254,11 +283,9 @@ function renderLive() {
 function renderStart() {
   $('teams0').innerHTML = cfg.teams.map(t => {
     const w = waiting(t.id), a = active(t.id);
-    return `<div class="tcard"><b>${esc(t.name)}</b><small>${esc(t.desc || '')}</small>
+    return `<div class="tcard"><b>${esc(t.name)}</b>
       <div class="st">${a.length ? `<span class="pill busy">${a.length} i prat</span>` : ''}${w.length ? `<span class="pill">${w.length} i kø</span>` : a.length ? '' : '<span class="pill free">Ledig</span>'}</div>
-      <div class="people">${a.map(q => `<div class="person act">${face(q)}<span>${esc(q.from)}</span><span class="tag">i prat</span></div>`).join('')}
-        ${w.slice(0, 5).map((q, i) => `<div class="person">${face(q)}<span>${esc(q.from)}</span><small>${q.no ? 'Nr. ' + esc(q.no) + ' · ' : ''}${mins(q.ts)}</small></div>`).join('')}
-        ${w.length > 5 ? `<div class="none">+ ${w.length - 5} til</div>` : ''}${!w.length && !a.length ? '<div class="none">Ingen i kø. Bare kom bort.</div>' : ''}</div></div>`;
+      <div class="faces">${w.slice(0, 4).map(face).join('')}${w.length > 4 ? `<span class="more">+${w.length - 4}</span>` : ''}${!w.length ? '<span class="none">Bare kom bort</span>' : ''}</div></div>`;
   }).join('');
 }
 
@@ -272,6 +299,7 @@ function renderForm() {
   $('sec-team').classList.toggle('dim', !sel.area);
   $('sec-when').classList.toggle('dim', !sel.team);
   $('sec-name').classList.toggle('dim', !(sel.type && sel.dur));
+  $('sec-photo').classList.toggle('dim', !(sel.type && sel.dur));
   renderSum();
 }
 function renderTeams() {
@@ -289,6 +317,7 @@ function renderSum() {
   if (sel.team) parts.push(`<b>${esc(KO.team(sel.team).name)}</b>`);
   if (sel.type) parts.push(esc(KO.type(sel.type).name));
   if (sel.dur) parts.push(esc(sel.dur));
+  if (sel.photo) parts.push('med bilde');
   const ok = sel.area && sel.team && sel.type && sel.dur && (sel.from || '').length > 0;
   $('b-send').disabled = !ok;
   $('sum').innerHTML = parts.length ? parts.join(' · ') + (ok ? '' : '<br>' + (!sel.type || !sel.dur ? 'Velg type og hvor lenge' : 'Skriv navnet ditt'))
@@ -310,22 +339,28 @@ $('name').addEventListener('input', e => { sel.from = e.target.value.trim(); ren
 $('name').addEventListener('focus', () => scrollTo('sec-name'));
 
 /* ---------- camera ----------
-   A visible preview, and people can choose "Uten bilde" (without photo). The photo is
-   taken when they press "Sett meg i kø", shrunk and sent with the message. */
-function camNote() {
-  $('camnote').innerHTML = !navigator.mediaDevices ? '' : camOn
-    ? `📷 Bildet ditt vises på storskjermen. <button id="b-nocam">Uten bilde</button>`
-    : `Ingen bilde. <button id="b-yescam">Ta bilde likevel</button>`;
+   Optional. A live preview, and the photo is only taken when the person presses "Ta bilde"
+   (3-2-1 countdown). They can retake it or skip it. The photo is shrunk and sent with the message. */
+function renderPhoto() {
+  const has = !!sel.photo, cam = $('cam');
+  cam.classList.toggle('took', has);
+  if (has) $('took').src = sel.photo;
+  $('pbtns').innerHTML = !navigator.mediaDevices || (!stream && !has)
+    ? '<p>Kameraet er ikke tilgjengelig. Du vises med initialene dine.</p>'
+    : has
+      ? `<p>Sånn ser du ut på storskjermen.</p><button class="btn btn-ghost" id="b-retake">Ta nytt bilde</button><button class="linkbtn sm" id="b-nophoto">Fjern bildet</button>`
+      : `<button class="btn btn-primary" id="b-snap" ${counting ? 'disabled' : ''}>📷 Ta bilde</button><p>Uten bilde vises du med initialene dine.</p>`;
+  renderSum();
 }
 async function startCam() {
-  camNote();
-  if (!camOn || stream || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  if (stream || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return renderPhoto();
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } }, audio: false });
     if (view !== 'form') return stopCam();
     $('video').srcObject = stream; await $('video').play().catch(() => {});
     $('cam').classList.remove('off'); $('camPh').style.display = 'none';
-  } catch (e) { stream = null; $('camnote').textContent = ''; }
+  } catch (e) { stream = null; }
+  renderPhoto();
 }
 function stopCam() {
   if (stream) stream.getTracks().forEach(t => t.stop());
@@ -333,7 +368,7 @@ function stopCam() {
 }
 function snap() {
   const v = $('video');
-  if (!camOn || !stream || !v.videoWidth) return '';
+  if (!stream || !v.videoWidth) return '';
   const cv = $('cv'), cx = cv.getContext('2d'), s = Math.min(v.videoWidth, v.videoHeight);
   // ntfy.sh takes at most 4096 bytes in a message. Try the largest photo first, then shrink
   // size and quality until it fits (the rest of the message needs about 400 bytes).
@@ -346,15 +381,30 @@ function snap() {
   }
   return '';
 }
-$('camnote').addEventListener('click', e => {
-  if (e.target.id === 'b-nocam') { camOn = false; stopCam(); camNote(); }
-  if (e.target.id === 'b-yescam') { camOn = true; startCam(); }
+function countdown() {
+  if (counting) return; counting = true; renderPhoto();
+  const cam = $('cam'); let n = 3; cam.classList.add('counting'); $('cd').textContent = n;
+  const t = setInterval(() => {
+    n--;
+    if (n > 0) { $('cd').textContent = n; return; }
+    clearInterval(t); cam.classList.remove('counting'); counting = false;
+    if (view !== 'form') return;
+    sel.photo = snap() || null;
+    const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    renderPhoto();
+  }, 800);
+}
+$('pbtns').addEventListener('click', e => {
+  const id = e.target.closest('button') && e.target.closest('button').id;
+  if (id === 'b-snap') countdown();
+  if (id === 'b-retake') { sel.photo = null; countdown(); }
+  if (id === 'b-nophoto') { sel.photo = null; renderPhoto(); }
 });
 
 /* ---------- send ---------- */
 $('b-send').onclick = async () => {
   const b = $('b-send'); b.disabled = true;
-  const photo = snap();
+  const photo = sel.photo || '';
   const ahead = waiting(sel.team).length, no = KO.nextNo();
   const item = { no, team: sel.team, area: sel.area, type: sel.type, when: '', dur: sel.dur || '',
                  from: sel.from.slice(0, 40), note: $('note').value.trim().slice(0, 80) };
@@ -370,10 +420,10 @@ $('b-send').onclick = async () => {
   clearTimeout(window._dt); window._dt = setTimeout(reset, 8000);
 };
 function reset() {
-  sel = {}; camOn = true; $('name').value = ''; $('note').value = ''; clearTimeout(window._dt);
-  $('scroll').scrollTop = 0; renderForm(); show('start');
+  sel = {}; $('name').value = ''; $('note').value = ''; clearTimeout(window._dt);
+  $('scroll').scrollTop = 0; renderForm(); renderPhoto(); show('start');
 }
-$('b-start').onclick = () => { renderForm(); show('form'); };
+$('hero').onclick = e => { if (e.target.closest('#b-admin')) return; renderForm(); show('form'); };
 $('b-x').onclick = reset;
 $('b-done').onclick = reset;
 

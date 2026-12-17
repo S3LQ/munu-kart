@@ -31,7 +31,6 @@ window.KO_CONFIG = {
   types: [
     { id: 'teknisk', name: 'Teknisk',       icon: '⚙︎' },
     { id: 'salg',    name: 'Salg',          icon: '↗' },
-    { id: 'losning', name: 'Løsning',       icon: '◆' },
     { id: 'problem', name: 'Problem',       icon: '!' },
     { id: 'morsomt', name: 'Morsomme ting', icon: '☺' },
     { id: 'sporsmal',name: 'Spørsmål',      icon: '?' },
