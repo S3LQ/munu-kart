@@ -1,5 +1,5 @@
-// munu. kø — juletema: lysslynge og snø.
-// På fra 1. desember til 6. januar. Overstyr med theme i config.js: 'jul' (alltid), 'off' (aldri), 'auto'.
+// munu. kø — Christmas theme: a string of lights and snow.
+// On from 1 December to 6 January. Override with theme in config.js: 'jul' (always), 'off' (never), 'auto'.
 (function () {
   const mode = (window.KO_CONFIG && window.KO_CONFIG.theme) || 'auto';
   const d = new Date();
@@ -9,7 +9,7 @@
 
   const COLORS = ['#CF2141', '#F6C34A', '#2fbf71', '#F1B7F2', '#D6F3FF'];
 
-  // Lysslynge: en bølgende ledning med pærer som blinker i hver sin takt.
+  // String of lights: a sagging wire with bulbs that twinkle out of step.
   function lights(el, { count = 18, height = 26 } = {}) {
     if (!on || !el) return;
     const w = 1000, sag = height * .45;
@@ -28,7 +28,7 @@
     el.appendChild(div);
   }
 
-  // Snø: et lerret oppå innholdet som ikke tar imot trykk.
+  // Snow: a canvas over the content that ignores taps.
   function snow(el, { count = 60, color = '255,255,255', opacity = .85, size = 1 } = {}) {
     if (!on || !el || reduce) return null;
     const cv = document.createElement('canvas');
@@ -80,7 +80,7 @@
     document.head.appendChild(st);
   }
 
-  // En liten gran til «God jul»-hilsenen.
+  // A small fir tree for the "God jul" greeting.
   const tree = (s = 18, c = '#2fbf71') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 2 6 10h3l-4 6h4l-3 4h12l-3-4h4l-4-6h3z" fill="${c}"/><rect x="10.5" y="20" width="3" height="3" fill="#8a5a3c"/>
     <circle cx="12" cy="2.5" r="1.6" fill="#F6C34A"/></svg>`;

@@ -1,23 +1,23 @@
 // ─────────────────────────────────────────────────────────────
-//  munu. kø — innstillinger. Endre her, last opp på nytt, ferdig.
+//  munu. kø — settings. Change them here, publish, done.
 // ─────────────────────────────────────────────────────────────
 window.KO_CONFIG = {
-  // Kanalnavnet kiosken og TV-en bruker for å snakke sammen.
-  // Fungerer som et passord: hold det hemmelig og unikt.
+  // The ntfy.sh topic the kiosk and the TVs talk through.
+  // It works as a password: keep it secret and unique.
   topic: 'munu-ko-d1ed0b811ab9',
 
-  // Juletema (lysslynge og snø): 'auto' = 1. desember–6. januar, 'jul' = alltid, 'off' = aldri.
+  // Christmas theme (lights and snow): 'auto' = 1 December–6 January, 'jul' = always, 'off' = never.
   theme: 'auto',
 
-  // Teamene som sitter sammen. Rekkefølgen her er rekkefølgen på TV-en.
+  // The teams that sit together. This order is the order on the TV.
   teams: [
     { id: 'psq',   name: 'PSQ',            desc: 'Spesialistsupport og kundesaker' },
     { id: 'foh',   name: 'Front of House', desc: 'Kasse, betaling og hardware' },
     { id: 'guest', name: 'Team Guest',     desc: 'Kiosk, nettbestilling og QR, Wolt og Foodora' },
   ],
 
-  // Steg 1: Hva gjelder det? Området bestemmer hvilket team som anbefales.
-  // recommend: [] betyr at alle team passer like godt.
+  // Step 1: what is it about? The area decides which team is recommended.
+  // recommend: [] means every team fits equally well.
   areas: [
     { id: 'kundesak', name: 'Kundesak eller feil hos kunde', hint: 'Noe som ikke virker hos en kunde, eskalering fra Helpdesk', icon: '△', recommend: ['psq'] },
     { id: 'kasse',    name: 'Kasse og betaling',             hint: 'POS, mPOS, terminaler, skrivere, kassaoppsett',             icon: '▭', recommend: ['foh'] },
@@ -27,7 +27,7 @@ window.KO_CONFIG = {
     { id: 'annet',    name: 'Noe annet',                     hint: 'Usikker? Velg denne',                                      icon: '…', recommend: [] },
   ],
 
-  // Steg 3: Hva slags prat er det? Vises som etikett på storskjermen.
+  // Step 3: what kind of chat is it? Shown as a tag on the big screen.
   types: [
     { id: 'teknisk', name: 'Teknisk',       icon: '⚙︎' },
     { id: 'salg',    name: 'Salg',          icon: '↗' },

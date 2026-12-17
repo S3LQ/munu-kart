@@ -6,7 +6,7 @@
 <title>munu. kø — kiosk</title>
 <link rel="stylesheet" href="base.css?v=4">
 <style>
-  /* Skala: 18px på en 1080 px bred Elo-skjerm, mindre på telefon. Alt under er i rem. */
+  /* Scale: 18px on a 1080 px wide Elo screen, smaller on phones. Everything below is in rem. */
   html { font-size: calc(10px + .75vw); }
   body { background: var(--white); color: var(--dark); overflow: hidden; user-select: none; display: flex; flex-direction: column; }
   .view { display: none; flex: 1; min-height: 0; flex-direction: column; }
@@ -54,7 +54,7 @@
   .start-foot { margin-top: auto; display: flex; flex-direction: column; gap: .8rem; align-items: stretch; }
   .linkbtn { color: var(--g4); font-size: .95rem; font-weight: 600; padding: .6rem; text-align: center; }
 
-  /* ---------- Knapper ---------- */
+  /* ---------- Buttons ---------- */
   .btn { height: 3.6rem; padding: 0 1.8rem; border-radius: 99px; font-size: 1.15rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: .7rem; transition: background .2s var(--smooth), transform .15s var(--smooth); white-space: nowrap; }
   .btn:active { transform: scale(.98); }
   .btn .arr { transition: transform .3s var(--smooth); }
@@ -65,7 +65,7 @@
   .btn-ghost { background: var(--g1); color: var(--dark); }
   .btn-big { height: 4.4rem; font-size: 1.35rem; }
 
-  /* ---------- Skjema (én side) ---------- */
+  /* ---------- Form (one page) ---------- */
   #v-form .top { display: flex; align-items: center; gap: 1rem; padding: 1.2rem 1.6rem .4rem; flex: none; }
   #v-form .top h2 { font-size: 1.9rem; flex: 1; }
   .x { width: 2.8rem; height: 2.8rem; border-radius: 50%; background: var(--g1); font-size: 1.2rem; display: grid; place-items: center; }
@@ -114,7 +114,7 @@
   .bar .sum b { color: var(--dark); font-weight: 600; }
   .bar .err { color: var(--red); font-weight: 600; }
 
-  /* ---------- Ferdig ---------- */
+  /* ---------- Done ---------- */
   #v-done { align-items: center; justify-content: center; text-align: center; padding: 2rem; gap: 1rem; }
   .shot { width: 9rem; height: 9rem; border-radius: 50%; object-fit: cover; border: .35rem solid var(--light); display: none; }
   .pos { font-family: 'Fira Sans'; font-weight: 900; font-size: 6rem; line-height: 1; letter-spacing: -.02em; }
@@ -125,7 +125,7 @@
   .timer i { display: block; height: 100%; background: var(--dark); width: 100%; }
   .timer.run i { transition: width 8s linear; width: 0; }
 
-  /* ---------- Administrer ---------- */
+  /* ---------- Manage ---------- */
   #v-admin .scroll { padding-top: .2rem; }
   .qg h3 { font-family: 'Fira Sans'; font-weight: 900; font-size: 1.3rem; margin: 1.3rem 0 .6rem; }
   .qi { display: flex; align-items: center; gap: .8rem; background: #fff; border: 1px solid var(--g1); border-radius: 1rem; padding: .7rem .8rem; margin-bottom: .5rem; }
@@ -160,7 +160,7 @@
   </div>
 </section>
 
-<!-- SKJEMA -->
+<!-- FORM -->
 <section class="view" id="v-form">
   <div class="top"><h2>Still deg i kø</h2><button class="x" id="b-x" aria-label="Avbryt">✕</button></div>
   <div class="scroll" id="scroll">
@@ -197,7 +197,7 @@
   </div>
 </section>
 
-<!-- FERDIG -->
+<!-- DONE -->
 <section class="view" id="v-done">
   <img class="shot" id="shot" alt="">
   <div><div class="pos" id="pos">1</div><div class="pos-l" id="posL">plass i køen</div></div>
@@ -207,7 +207,7 @@
   <button class="btn btn-ghost" id="b-done">Ferdig</button>
 </section>
 
-<!-- ADMINISTRER -->
+<!-- MANAGE -->
 <section class="view" id="v-admin">
   <div class="top" style="display:flex;align-items:center;gap:1rem;padding:1.2rem 1.6rem .4rem"><h2 style="font-size:1.9rem;flex:1">Køen nå</h2><button class="x" id="b-ax" aria-label="Lukk">✕</button></div>
   <div class="scroll" id="qlist"></div>
@@ -262,7 +262,7 @@ function renderStart() {
   }).join('');
 }
 
-/* ---------- skjema ---------- */
+/* ---------- form ---------- */
 function renderForm() {
   $('areas').innerHTML = cfg.areas.map(a => `<button class="area ${sel.area === a.id ? 'sel' : ''}" data-area="${a.id}">
     <span class="ic">${icon(a)}</span><span><b>${esc(a.name)}</b><small>${esc(a.hint || '')}</small></span></button>`).join('');
@@ -309,9 +309,9 @@ $('v-form').addEventListener('click', e => {
 $('name').addEventListener('input', e => { sel.from = e.target.value.trim(); renderSum(); });
 $('name').addEventListener('focus', () => scrollTo('sec-name'));
 
-/* ---------- kamera ----------
-   Synlig forhåndsvisning, og man kan velge «Uten bilde». Bildet tas når man trykker
-   «Sett meg i kø», krympes til 96 × 96 og sendes med i meldingen. */
+/* ---------- camera ----------
+   A visible preview, and people can choose "Uten bilde" (without photo). The photo is
+   taken when they press "Sett meg i kø", shrunk and sent with the message. */
 function camNote() {
   $('camnote').innerHTML = !navigator.mediaDevices ? '' : camOn
     ? `📷 Bildet ditt vises på storskjermen. <button id="b-nocam">Uten bilde</button>`
@@ -335,11 +335,11 @@ function snap() {
   const v = $('video');
   if (!camOn || !stream || !v.videoWidth) return '';
   const cv = $('cv'), cx = cv.getContext('2d'), s = Math.min(v.videoWidth, v.videoHeight);
-  // ntfy.sh tar maks 4096 byte i en melding. Prøv størst mulig bilde, og krymp størrelse
-  // og kvalitet til det får plass (resten av meldingen trenger ca. 400 byte).
+  // ntfy.sh takes at most 4096 bytes in a message. Try the largest photo first, then shrink
+  // size and quality until it fits (the rest of the message needs about 400 bytes).
   for (const px of [144, 128, 112, 96]) {
     cv.width = cv.height = px;
-    cx.save(); cx.translate(px, 0); cx.scale(-1, 1);   // speilvendt, som forhåndsvisningen
+    cx.save(); cx.translate(px, 0); cx.scale(-1, 1);   // mirrored, like the preview
     cx.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, px, px);
     cx.restore();
     for (const q of [.7, .6, .5, .42]) { const d = cv.toDataURL('image/jpeg', q); if (d.length < 3500) return d; }
@@ -377,7 +377,7 @@ $('b-start').onclick = () => { renderForm(); show('form'); };
 $('b-x').onclick = reset;
 $('b-done').onclick = reset;
 
-/* ---------- administrer ---------- */
+/* ---------- manage ---------- */
 function renderAdmin() {
   const any = queue.length;
   $('qlist').innerHTML = !any ? '<p class="empty">Ingen i kø. Helt rolig her.</p>' : cfg.teams.map(t => {
@@ -397,7 +397,7 @@ $('qlist').addEventListener('click', async e => {
 $('b-admin').onclick = () => { renderAdmin(); show('admin'); };
 $('b-ax').onclick = () => show('start');
 
-/* ---------- tilbake til start etter 60 s uten berøring ---------- */
+/* ---------- back to start after 60 s untouched ---------- */
 let idle; const bump = () => { clearTimeout(idle); idle = setTimeout(() => { if (view !== 'start') reset(); }, 60000); };
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, bump)); bump();
 const tick = () => $('clock').textContent = new Date().toLocaleTimeString('no-NO', { hour: '2-digit', minute: '2-digit' });

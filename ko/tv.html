@@ -124,7 +124,7 @@ if (window.KoJul && KoJul.on) {
   KoJul.snow(document.body, { count: 120, opacity: .7, size: 1.3 });
   document.getElementById('julHi').innerHTML = KoJul.tree(26) + 'God jul';
 }
-// Last siden på nytt hver natt kl. 04, så TV-en alltid kjører siste versjon
+// Reload every night at 04:00, so the TV always runs the latest version
 setInterval(() => { const d = new Date(); if (d.getHours() === 4 && d.getMinutes() === 0) location.reload(); }, 60000);
 </script>
 </body>

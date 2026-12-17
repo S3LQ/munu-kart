@@ -1,5 +1,5 @@
-// Synk mellom kiosk og TV via ntfy.sh (gratis pub/sub, ingen konto).
-// Hver endring er en melding. Alle skjermer spiller av meldingene og får samme kø.
+// Sync between the kiosk and the TVs through ntfy.sh (free pub/sub, no account).
+// Every change is a message. Every screen replays the messages and ends up with the same queue.
 (function () {
   const cfg = window.KO_CONFIG;
   const qs = new URLSearchParams(location.search);
@@ -7,7 +7,7 @@
   const TOPIC = qs.get('rom') || cfg.topic;
 
   const items = new Map();   // id -> sak
-  const seen = new Set();    // ntfy-meldings-id-er vi allerede har spilt av
+  const seen = new Set();    // ntfy message ids already replayed
   const listeners = [];
   let es, online = false;
 
@@ -44,8 +44,8 @@
     es.onerror = () => { online = false; emitSoon(); if (es.readyState === 2) setTimeout(connect, 3000); };
   }
 
-  // ntfy.sh avviser innsending fra nettsider på andre domener (403 uten CORS).
-  // I kiosk-appen (munu-ko.apk) sendes det derfor via appen, som ntfy godtar.
+  // ntfy.sh refuses publishes from web pages on other sites (403, no CORS).
+  // In the kiosk app (munu-ko.apk) messages are therefore sent by the app, which ntfy accepts.
   const pending = {};
   window.__koNativeDone = (id, status) => { const p = pending[id]; if (!p) return; delete pending[id]; status >= 200 && status < 300 ? p.ok() : p.fail(new Error('Publisering feilet: ' + status)); };
   function viaApp(body) {
@@ -66,7 +66,7 @@
       const r = await fetch(`${BASE}/${encodeURIComponent(TOPIC)}`, { method: 'POST', body });
       if (!r.ok) throw new Error('Publisering feilet: ' + r.status);
     }
-    apply(ev); emitSoon();   // vis med en gang lokalt
+    apply(ev); emitSoon();   // show it locally at once
     return ev;
   }
 
@@ -76,7 +76,7 @@
     cfg,
     onChange(fn) { listeners.push(fn); },
     add(data) { return publish({ t: 'add', id: uid(), ...data }); },
-    // Dagens kønummer: 1 for første innmelding i dag, og så oppover. Starter aldri på 0.
+    // Today's queue number: 1 for the first sign-up today, counting up. Never starts at 0.
     nextNo() {
       const today = startOfDay();
       let max = 0, n = 0;
@@ -91,5 +91,5 @@
     start: connect,
   };
 
-  setInterval(emit, 30000);  // oppdaterer «venter x min» og bytter dag ved midnatt
+  setInterval(emit, 30000);  // refreshes "waiting x min" and rolls over at midnight
 })();
