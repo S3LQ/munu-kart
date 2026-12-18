@@ -71,8 +71,8 @@
 </footer>
 <div class="offline" id="offline">Mistet kontakten — prøver igjen</div>
 
-<script src="config.js?v=8"></script>
-<script src="jul.js?v=3"></script>
+<script src="config.js?v=9"></script>
+<script src="jul.js?v=4"></script>
 <script src="sync.js?v=7"></script>
 <script>
 const { cfg, esc } = KO;
@@ -85,7 +85,7 @@ const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 
 const since = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'startet nå' : `i ${m} min`; };
 
 $('board').style.gridTemplateColumns = `repeat(${cfg.teams.length}, 1fr)`;
-$('cats').innerHTML = cfg.types.map(c => `<span>${c.icon} ${esc(c.name)}</span>`).join('');
+$('cats').innerHTML = cfg.areas.map(a => `<span>${esc(a.short || a.name)}</span>`).join('');
 
 KO.onChange((queue, online) => {
   if (online) everOnline = true;
@@ -97,8 +97,8 @@ KO.onChange((queue, online) => {
     const room = Math.max(1, MAX - active.length);
     const item = (q, i) => `<div class="item ${q.status} ${!first && !seen.has(q.id) ? 'new' : ''}">
         <div class="av">${photo(q)}<span class="nb">${q.status === 'active' ? '●' : esc(q.no || i + 1)}</span></div>
-        <div class="from"><span>${esc(q.from)}</span><span class="tag">${KO.type(q.type).icon} ${esc(KO.type(q.type).name)}</span></div>
-        <div class="meta">${q.status === 'active' ? since(q.updatedAt || q.ts) : [KO.area(q.area).name, q.when, q.dur, ago(q.ts)].filter(Boolean).map(esc).join(' · ')}${q.note ? ' · ' + esc(q.note) : ''}</div>
+        <div class="from"><span>${esc(q.from)}</span><span class="tag">${q.type ? KO.type(q.type).icon + ' ' + esc(KO.type(q.type).name) : esc(KO.area(q.area).short || KO.area(q.area).name)}</span></div>
+        <div class="meta">${q.status === 'active' ? since(q.updatedAt || q.ts) : [q.type ? KO.area(q.area).name : '', q.when, q.dur, ago(q.ts)].filter(Boolean).map(esc).join(' · ')}${q.note ? ' · ' + esc(q.note) : ''}</div>
       </div>`;
     return `<div class="col">
       <h2>${esc(t.name)}</h2>${t.desc ? `<div class="desc">${esc(t.desc)}</div>` : ''}

@@ -213,22 +213,14 @@
       <div class="lbl"><span class="n">2</span>Hvem vil du snakke med? <span class="hint" id="teamHint"></span></div>
       <div class="seg" id="teams"></div>
     </div>
-    <div class="sec dim" id="sec-when">
-      <div class="lbl"><span class="n">3</span>Hva slags prat, og hvor lenge?</div>
-      <div class="row2">
-        <div class="chips" id="types"></div>
-        <div class="chips" id="dur"></div>
-      </div>
-    </div>
     <div class="sec dim" id="sec-name">
-      <div class="lbl"><span class="n">4</span>Hvem er du?</div>
+      <div class="lbl"><span class="n">3</span>Hvem er du?</div>
       <div class="fields">
         <input class="txt" id="name" placeholder="Navnet ditt" maxlength="40" autocomplete="off" autocapitalize="words">
-        <input class="txt small" id="note" placeholder="Kort stikkord (valgfritt)" maxlength="80" autocomplete="off">
       </div>
     </div>
     <div class="sec dim" id="sec-photo">
-      <div class="lbl"><span class="n">5</span>Bilde til storskjermen <span class="hint">Valgfritt</span></div>
+      <div class="lbl"><span class="n">4</span>Bilde til storskjermen <span class="hint">Valgfritt</span></div>
       <div class="photo">
         <div class="cam off" id="cam"><video id="video" playsinline muted></video><img id="took" alt=""><canvas id="hatcv" width="200" height="200"></canvas><div class="ph" id="camPh">☺</div><div class="cd" id="cd">3</div><div class="flash" id="flash"></div></div>
         <div class="pbtns" id="pbtns"></div>
@@ -258,8 +250,8 @@
 </section>
 
 <canvas id="cv" width="96" height="96" hidden></canvas>
-<script src="config.js?v=8"></script>
-<script src="jul.js?v=3"></script>
+<script src="config.js?v=9"></script>
+<script src="jul.js?v=4"></script>
 <script src="sync.js?v=7"></script>
 <script>
 {
@@ -308,13 +300,10 @@ function renderStart() {
 function renderForm() {
   $('areas').innerHTML = cfg.areas.map(a => `<button class="area ${sel.area === a.id ? 'sel' : ''}" data-area="${a.id}">
     <span class="ic">${icon(a)}</span><span><b>${esc(a.name)}</b><small>${esc(a.hint || '')}</small></span></button>`).join('');
-  $('types').innerHTML = cfg.types.map(t => `<button class="chip ${sel.type === t.id ? 'sel' : ''}" data-type="${t.id}">${t.icon} ${esc(t.name)}</button>`).join('');
-  $('dur').innerHTML = cfg.durations.map(d => `<button class="chip ${sel.dur === d ? 'sel' : ''}" data-dur="${esc(d)}">${esc(d)}</button>`).join('');
   renderTeams();
   $('sec-team').classList.toggle('dim', !sel.area);
-  $('sec-when').classList.toggle('dim', !sel.team);
-  $('sec-name').classList.toggle('dim', !(sel.type && sel.dur));
-  $('sec-photo').classList.toggle('dim', !(sel.type && sel.dur));
+  $('sec-name').classList.toggle('dim', !sel.team);
+  $('sec-photo').classList.toggle('dim', !sel.team);
   renderSum();
 }
 function renderTeams() {
@@ -330,12 +319,11 @@ function renderTeams() {
 function renderSum() {
   const parts = [];
   if (sel.team) parts.push(`<b>${esc(KO.team(sel.team).name)}</b>`);
-  if (sel.type) parts.push(esc(KO.type(sel.type).name));
-  if (sel.dur) parts.push(esc(sel.dur));
+  if (sel.area) parts.push(esc(KO.area(sel.area).short || KO.area(sel.area).name));
   if (sel.photo) parts.push('med bilde');
-  const ok = sel.area && sel.team && sel.type && sel.dur && (sel.from || '').length > 0;
+  const ok = sel.area && sel.team && (sel.from || '').length > 0;
   $('b-send').disabled = !ok;
-  $('sum').innerHTML = parts.length ? parts.join(' · ') + (ok ? '' : '<br>' + (!sel.type || !sel.dur ? 'Velg type og hvor lenge' : 'Skriv navnet ditt'))
+  $('sum').innerHTML = parts.length ? parts.join(' · ') + (ok ? '' : '<br>' + (!sel.team ? 'Velg hvem du vil snakke med' : 'Skriv navnet ditt'))
     : 'Velg hva det gjelder for å starte.';
 }
 function scrollTo(id) { setTimeout(() => { const el = $(id); $('scroll').scrollTo({ top: el.offsetTop - 12, behavior: 'smooth' }); }, 120); }
@@ -345,10 +333,8 @@ $('v-form').addEventListener('click', e => {
   if (b.dataset.area) {
     sel.area = b.dataset.area; const rec = KO.area(sel.area).recommend || [];
     sel.team = rec.length === 1 ? rec[0] : (rec.includes(sel.team) ? sel.team : null);
-    renderForm(); scrollTo(sel.team ? 'sec-when' : 'sec-team');
-  } else if (b.dataset.team) { sel.team = b.dataset.team; renderForm(); scrollTo('sec-when'); }
-  else if (b.dataset.type) { sel.type = b.dataset.type; renderForm(); if (sel.dur) scrollTo('sec-name'); }
-  else if (b.dataset.dur) { sel.dur = b.dataset.dur; renderForm(); if (sel.type) scrollTo('sec-name'); }
+    renderForm(); scrollTo(sel.team ? 'sec-name' : 'sec-team');
+  } else if (b.dataset.team) { sel.team = b.dataset.team; renderForm(); scrollTo('sec-name'); }
 });
 $('name').addEventListener('input', e => { sel.from = e.target.value.trim(); renderSum(); });
 $('name').addEventListener('focus', () => scrollTo('sec-name'));
@@ -434,8 +420,7 @@ $('b-send').onclick = async () => {
   const b = $('b-send'); b.disabled = true;
   const photo = sel.photo || '';
   const ahead = waiting(sel.team).length, no = KO.nextNo();
-  const item = { no, team: sel.team, area: sel.area, type: sel.type, when: '', dur: sel.dur || '',
-                 from: sel.from.slice(0, 40), note: $('note').value.trim().slice(0, 80) };
+  const item = { no, team: sel.team, area: sel.area, type: '', when: '', dur: '', from: sel.from.slice(0, 40), note: '' };
   if (photo) item.photo = photo;
   try { await KO.add(item); }
   catch (e) { $('sum').innerHTML = '<span class="err">Fikk ikke sendt. Sjekk nettet og prøv igjen.</span>'; b.disabled = false; return; }
@@ -444,13 +429,12 @@ $('b-send').onclick = async () => {
   $('doneT').textContent = `Du står i kø hos ${KO.team(sel.team).name}`;
   $('shot').style.display = photo ? 'block' : 'none'; if (photo) $('shot').src = photo;
   show('done');
-  if (window.KoJul && KoJul.on) setTimeout(() => KoJul.burst({ count: item.type === 'morsomt' ? 260 : 160 }), 250);
-  else if (item.type === 'morsomt' && window.KoConfetti) setTimeout(() => KoConfetti({ count: 140 }), 250);
+  if (window.KoJul && KoJul.on) setTimeout(() => KoJul.burst({ count: 120 }), 250);
   const t = $('timer'); t.classList.remove('run'); void t.offsetWidth; t.classList.add('run');
   clearTimeout(window._dt); window._dt = setTimeout(reset, 8000);
 };
 function reset() {
-  sel = {}; $('name').value = ''; $('note').value = ''; clearTimeout(window._dt);
+  sel = {}; $('name').value = ''; clearTimeout(window._dt);
   $('scroll').scrollTop = 0; renderForm(); renderPhoto(); show('start');
 }
 $('hero').onclick = e => { if (e.target.closest('#b-admin')) return; renderForm(); show('form'); };
@@ -464,7 +448,7 @@ function renderAdmin() {
     const items = queue.filter(q => q.team === t.id).sort((a, b) => (b.status === 'active') - (a.status === 'active') || a.ts - b.ts);
     if (!items.length) return '';
     return `<div class="qg"><h3>${esc(t.name)}</h3>${items.map(q => `<div class="qi ${q.status === 'active' ? 'active' : ''}">${face(q)}
-      <div class="in"><div class="t">${esc(q.from)} · ${esc(KO.type(q.type).name)}</div><div class="m">${[q.no ? 'Nr. ' + q.no : '', KO.area(q.area).name, q.dur, q.note].filter(Boolean).map(esc).join(' · ')}</div></div>
+      <div class="in"><div class="t">${esc(q.from)}</div><div class="m">${[q.no ? 'Nr. ' + q.no : '', KO.area(q.area).short || KO.area(q.area).name, q.dur, q.note].filter(Boolean).map(esc).join(' · ')}</div></div>
       ${q.status === 'waiting' ? `<button class="go" data-id="${esc(q.id)}" data-st="active">Start</button>` : `<button class="go" data-id="${esc(q.id)}" data-st="done">Ferdig</button>`}
       <button data-id="${esc(q.id)}" data-st="cancelled">Fjern</button></div>`).join('')}</div>`;
   }).join('');
@@ -488,8 +472,7 @@ if (window.KoJul && KoJul.on) {
   const hero = document.querySelector('.hero');
   hero.insertAdjacentHTML('beforeend', `<div class="ko-deco deco-tree">${KoJul.bigTree(Math.round(innerHeight * .2))}</div>`
     + `<div class="ko-deco deco-gifts">${KoJul.gifts(Math.round(innerHeight * .075))}</div>`);
-  KoJul.snow(hero, { count: 90, opacity: .95, pile: .045 });
-  KoJul.snow(document.body, { count: 28, color: '150,190,225', opacity: .55, size: .9 });
+  KoJul.snow(hero, { count: 55, opacity: .95, pile: .045, fps: 30, res: .5 });
   KoJul.sleigh(hero, { every: 40, first: 4, height: Math.round(innerWidth * .07) });
   KoJul.sparkles(document);
   $('julTag').innerHTML = KoJul.tree(18) + 'God jul fra alle oss i Munu';

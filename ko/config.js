@@ -19,15 +19,15 @@ window.KO_CONFIG = {
   // Step 1: what is it about? The area decides which team is recommended.
   // recommend: [] means every team fits equally well.
   areas: [
-    { id: 'kundesak', name: 'Kundesak eller feil hos kunde', hint: 'Noe som ikke virker hos en kunde, eskalering fra Helpdesk', icon: '△', recommend: ['psq'] },
-    { id: 'kasse',    name: 'Kasse og betaling',             hint: 'POS, mPOS, terminaler, skrivere, kassaoppsett',             icon: '▭', recommend: ['foh'] },
-    { id: 'kiosk',    name: 'Kiosk',                         hint: 'Munu Kiosk, oppsett, design, hardware',                    icon: '▯', recommend: ['guest'] },
-    { id: 'nett',     name: 'Nettbestilling og QR',          hint: 'Webshop, Munu Order, Takeaway',                            icon: '◎', recommend: ['guest'] },
-    { id: 'wolt',     name: 'Wolt og Foodora',               hint: 'Integrasjoner mot leveringsapper',                         icon: '↯', recommend: ['guest'] },
-    { id: 'annet',    name: 'Noe annet',                     hint: 'Usikker? Velg denne',                                      icon: '…', recommend: [] },
+    { id: 'kundesak', short: 'Kundesak', name: 'Kundesak eller feil hos kunde', hint: 'Noe som ikke virker hos en kunde, eskalering fra Helpdesk', icon: '△', recommend: ['psq'] },
+    { id: 'kasse',    short: 'Kasse', name: 'Kasse og betaling',             hint: 'POS, mPOS, terminaler, skrivere, kassaoppsett',             icon: '▭', recommend: ['foh'] },
+    { id: 'kiosk',    short: 'Kiosk', name: 'Kiosk',                         hint: 'Munu Kiosk, oppsett, design, hardware',                    icon: '▯', recommend: ['guest'] },
+    { id: 'nett',     short: 'Nettbestilling', name: 'Nettbestilling og QR',          hint: 'Webshop, Munu Order, Takeaway',                            icon: '◎', recommend: ['guest'] },
+    { id: 'wolt',     short: 'Wolt/Foodora', name: 'Wolt og Foodora',               hint: 'Integrasjoner mot leveringsapper',                         icon: '↯', recommend: ['guest'] },
+    { id: 'annet',    short: 'Annet', name: 'Noe annet',                     hint: 'Usikker? Velg denne',                                      icon: '…', recommend: [] },
   ],
 
-  // Step 3: what kind of chat is it? Shown as a tag on the big screen.
+  // No longer asked on the kiosk (only the area is). Kept so older sign-ups still show their tag.
   types: [
     { id: 'teknisk', name: 'Teknisk',       icon: '⚙︎' },
     { id: 'salg',    name: 'Salg',          icon: '↗' },

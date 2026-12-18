@@ -29,14 +29,16 @@
   }
 
   // Snow: a canvas over the content that ignores taps.
-  function snow(el, { count = 60, color = '255,255,255', opacity = .85, size = 1, pile = 0 } = {}) {
+  // Kept light for slow screens (the Elo kiosk): 1× pixels, at most `fps` frames a second,
+  // nothing drawn while the element is hidden, and the snowdrift redrawn only when it grows.
+  function snow(el, { count = 60, color = '255,255,255', opacity = .85, size = 1, pile = 0, fps = 30, res = 1 } = {}) {
     if (!on || !el || reduce) return null;
     const cv = document.createElement('canvas');
     cv.className = 'ko-snow';
     el.appendChild(cv);
     const cx = cv.getContext('2d');
     let W = 0, H = 0, flakes = [], raf = 0, running = true;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = res;   // < 1 draws fewer pixels (softer flakes, much cheaper)
     function resize() {
       W = el.clientWidth; H = el.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -44,15 +46,35 @@
     }
     function flake(top) {
       const r = (Math.random() * 2.2 + .8) * size;
-      return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r, vy: .25 + r * .22, ph: Math.random() * 6.28, sw: .4 + Math.random() * .8, a: .35 + Math.random() * .6 };
+      const a = .35 + Math.random() * .6;
+      return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r, vy: .25 + r * .22, ph: Math.random() * 6.28, sw: .4 + Math.random() * .8, fs: `rgba(${color},${(a * opacity).toFixed(2)})` };
     }
     // pile > 0: flakes that land build a snowdrift along the bottom, up to pile × height.
     const BINS = 80, drift = new Float32Array(BINS);
+    const layer = document.createElement('canvas'), lx = layer.getContext('2d');
+    let driftDirty = false;
+    function drawDrift() {
+      layer.width = W * dpr; layer.height = Math.ceil((H * pile + 24) * dpr);
+      lx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const LH = layer.height / dpr;
+      lx.clearRect(0, 0, W, LH); lx.beginPath(); lx.moveTo(0, LH);
+      for (let i = 0; i <= BINS; i++) {
+        const x = i / BINS * W, a = drift[Math.max(0, i - 1)], c = drift[Math.min(BINS - 1, i)];
+        lx.lineTo(x, LH - (a + c) / 2);
+      }
+      lx.lineTo(W, LH); lx.closePath();
+      lx.fillStyle = 'rgba(255,255,255,.96)'; lx.shadowColor = 'rgba(214,243,255,.9)'; lx.shadowBlur = 8; lx.fill();
+      driftDirty = false;
+    }
     resize(); flakes = Array.from({ length: count }, () => flake(false));
     new ResizeObserver(resize).observe(el);
     let last = performance.now();
+    const minGap = 1000 / fps - 2;
     function draw(t) {
       if (!running) return;
+      raf = requestAnimationFrame(draw);
+      if (t - last < minGap) return;
+      if (document.hidden || !el.offsetWidth) { last = t; return; }
       const dt = Math.min(50, t - last) / 16.7; last = t;
       cx.clearRect(0, 0, W, H);
       for (const f of flakes) {
@@ -62,26 +84,19 @@
           if (f.y > H - drift[b]) {
             const max = H * pile;
             if (drift[b] < max) {   // settle, and let it slide a little to the sides
-              drift[b] += f.r * .55;
+              drift[b] += f.r * .55; driftDirty = true;
               if (b > 0 && drift[b - 1] < drift[b] - 3) drift[b - 1] += f.r * .25;
               if (b < BINS - 1 && drift[b + 1] < drift[b] - 3) drift[b + 1] += f.r * .25;
             }
             Object.assign(f, flake(true)); continue;
           }
         } else if (f.y > H + 10) Object.assign(f, flake(true));
-        cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283);
-        cx.fillStyle = `rgba(${color},${f.a * opacity})`; cx.fill();
+        cx.fillStyle = f.fs; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
       }
       if (pile) {
-        cx.beginPath(); cx.moveTo(0, H);
-        for (let i = 0; i <= BINS; i++) {
-          const x = i / BINS * W, a = drift[Math.max(0, i - 1)], c = drift[Math.min(BINS - 1, i)];
-          cx.lineTo(x, H - (a + c) / 2);
-        }
-        cx.lineTo(W, H); cx.closePath();
-        cx.fillStyle = 'rgba(255,255,255,.96)'; cx.shadowColor = 'rgba(214,243,255,.9)'; cx.shadowBlur = 8; cx.fill(); cx.shadowBlur = 0;
+        if (driftDirty || layer.width !== Math.round(W * dpr)) drawDrift();
+        cx.drawImage(layer, 0, H - layer.height / dpr, W, layer.height / dpr);
       }
-      raf = requestAnimationFrame(draw);
     }
     raf = requestAnimationFrame(draw);
     return { stop() { running = false; cancelAnimationFrame(raf); }, start() { if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(draw); } } };
@@ -93,19 +108,19 @@
     st.textContent = `
       .ko-lights { position:absolute; left:0; right:0; top:100%; height:2.1rem; pointer-events:none; z-index:20; }
       .ko-lights svg { width:100%; height:100%; display:block; overflow:visible; }
-      .ko-lights .kb { animation: kb-tw 2.6s ease-in-out infinite; filter: drop-shadow(0 0 4px currentColor); }
+      .ko-lights .kb { animation: kb-tw 2.6s ease-in-out infinite; }
       @keyframes kb-tw { 0%,100% { opacity:1 } 45% { opacity:.35 } 55% { opacity:.35 } }
       .ko-snow { position:absolute; inset:0; pointer-events:none; z-index:15; }
       .ko-jul-tag { display:inline-flex; align-items:center; gap:.45rem; font-weight:600; }
       .ko-jul-tag svg { flex:none; }
       .ko-tree .ko-bl { animation: ko-bl 1.8s ease-in-out infinite; }
       @keyframes ko-bl { 0%,100% { opacity:1 } 50% { opacity:.35 } }
-      .ko-tree .ko-star { transform-origin: 52px 11px; animation: ko-star 2.4s ease-in-out infinite; filter: drop-shadow(0 0 6px #F6C34A); }
+      .ko-tree .ko-star { transform-origin: 52px 11px; animation: ko-star 2.4s ease-in-out infinite; }
       @keyframes ko-star { 0%,100% { transform: scale(1) rotate(0) } 50% { transform: scale(1.18) rotate(8deg) } }
       .ko-sleigh { position:absolute; left:0; pointer-events:none; z-index:18; will-change:transform; }
-      .ko-sleigh svg { width:100%; height:100%; display:block; overflow:visible; filter: drop-shadow(0 0 10px rgba(214,243,255,.5)); }
-      .ko-sleigh .ko-nose { animation: ko-bl .8s ease-in-out infinite; filter: drop-shadow(0 0 4px #CF2141); }
-      .ko-dust { position:absolute; width:6px; height:6px; border-radius:50%; pointer-events:none; z-index:17; box-shadow:0 0 8px currentColor; animation: ko-dust 1.4s ease-out forwards; }
+      .ko-sleigh svg { width:100%; height:100%; display:block; overflow:visible; }
+      .ko-sleigh .ko-nose { animation: ko-bl .8s ease-in-out infinite; }
+      .ko-dust { position:absolute; width:6px; height:6px; border-radius:50%; pointer-events:none; z-index:17; animation: ko-dust 1.4s ease-out forwards; }
       @keyframes ko-dust { to { opacity:0; transform: translateY(26px) scale(.2) } }
       .ko-frost { position:absolute; inset:0; pointer-events:none; z-index:19; border-radius:inherit;
         background: radial-gradient(circle at 0 0, rgba(255,255,255,.55), transparent 16%), radial-gradient(circle at 100% 0, rgba(255,255,255,.5), transparent 14%),
@@ -172,6 +187,7 @@
       <path d="M52 14 22 64h14L14 104h16L4 150h48Z" fill="#26a463"/>
       <path d="M30 70q22 14 46-4M22 110q30 16 60-6M12 146q40 14 80-8" fill="none" stroke="#F6C34A" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/>
       ${balls.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4.2" fill="${c[i % c.length]}" class="ko-bl" style="animation-delay:${(i * .37) % 2}s"/>`).join('')}
+      <circle cx="52" cy="11" r="11" fill="#F6C34A" opacity=".25"/>
       <path class="ko-star" d="M52 0l3.6 7.6 8.2 1-6 5.6 1.6 8.2L52 18.4l-7.4 4 1.6-8.2-6-5.6 8.2-1z" fill="#F6C34A"/>
     </svg>`;
   }
@@ -221,7 +237,7 @@
         if (k >= 1 || !w.isConnected) return w.remove();
         const x = r.width + 20 - k * W, y = Math.sin(k * 12) * 6 - k * 30;
         w.style.transform = `translate(${x}px, ${y}px) rotate(${-4 + Math.sin(k * 12) * 2}deg)`;
-        if (t - lastDust > 60) {   // trail of sparkles behind the sleigh
+        if (t - lastDust > 120) {   // trail of sparkles behind the sleigh
           lastDust = t;
           const d = document.createElement('i');
           d.className = 'ko-dust';
